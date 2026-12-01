@@ -5,7 +5,7 @@ import type { ConfigTokens, RecipeStyles } from '@tenphi/tasty';
  * a soft fill gradient under it.
  *
  * - **Edge ring.** Lighter along the top and bottom, darker along the sides.
- *   Its colors are the fill moved up or down in OKLCH lightness
+ *   Its colors are the fill moved up or down in OKLab lightness
  *   (`$glass-edge-lift`, `$glass-edge-shade`), so the same ring reads on a
  *   near-white surface, a dark one and the accent fill, in both schemes.
  *   Blend modes can't do that: they act mostly on mid-tones, so they vanish
@@ -58,13 +58,17 @@ export const GLASS_TOKENS: ConfigTokens = {
   '$glass-fill-shade': '.02',
 };
 
-// The ring: the edge color moved up or down in OKLCH lightness.
-const EDGE_LIGHT = 'oklch(from #glass-edge calc(l + $glass-edge-lift) c h)';
-const EDGE_DARK = 'oklch(from #glass-edge calc(l - $glass-edge-shade) c h)';
+// Lightness moves in OKLab, not OKLCH: OKLab keeps the color's `a` and `b`
+// as they are, so the hue can't drift. In OKLCH, Chrome reads a pale tint
+// (like `#surface+#accent-surface.04`, an sRGB mix) as having no hue
+// (`none`, so 0°, a pink) but keeps its chroma: a blue fill got pink edges.
+// The ring: the edge color moved up or down in OKLab lightness.
+const EDGE_LIGHT = 'oklab(from #glass-edge calc(l + $glass-edge-lift) a b)';
+const EDGE_DARK = 'oklab(from #glass-edge calc(l - $glass-edge-shade) a b)';
 // The fill gradient: the fill a little darker, fading to the fill itself made
 // transparent (a fade to it keeps the hue).
-const FILL_DARK = 'oklch(from #glass-fill calc(l - $glass-fill-shade) c h)';
-const FILL_CLEAR = 'oklch(from #glass-fill l c h / 0)';
+const FILL_DARK = 'oklab(from #glass-fill calc(l - $glass-fill-shade) a b)';
+const FILL_CLEAR = 'oklab(from #glass-fill l a b / 0)';
 
 /** The edge ring's gradient: light top and bottom, dark sides. */
 const GLASS_EDGE_GRADIENT = `linear-gradient(${EDGE_LIGHT}, ${EDGE_DARK} 35%, ${EDGE_DARK} 65%, ${EDGE_LIGHT})`;
