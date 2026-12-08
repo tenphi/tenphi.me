@@ -76,6 +76,16 @@ primary.colors({
     saturation: 100,
     mode: 'fixed',
   },
+  // Context series in charts: a gray that stays darker than the accent in
+  // every scheme, so an accent line and a gray line never read as the same
+  // color (checked for color vision deficiencies too).
+  'chart-muted': {
+    base: 'surface',
+    tone: [30, 20],
+    contrast: 3,
+    saturation: 0.028,
+    mode: 'fixed',
+  },
   // Decorative lighting stays off at the high-contrast black floor.
   shadow: {
     type: 'shadow',

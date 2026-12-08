@@ -137,6 +137,7 @@ const jsonLd = {
   publishedTime={post.data.date.toISOString().split('T')[0]}
   jsonLd={jsonLd}
   documentAtUri={documentRecord?.atUri}
+  noindex={post.data.draft}
 >
   <Container>
     <Stack gap="0" padding="4x 0 8x">

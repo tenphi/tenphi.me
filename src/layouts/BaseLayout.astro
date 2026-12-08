@@ -14,6 +14,8 @@ interface Props {
   publishedTime?: string;
   jsonLd?: Record<string, unknown>;
   documentAtUri?: string;
+  /** Keeps the page out of search results, such as a draft post. */
+  noindex?: boolean;
 }
 
 const {
@@ -25,6 +27,7 @@ const {
   publishedTime,
   jsonLd,
   documentAtUri,
+  noindex = false,
 } = Astro.props;
 
 const siteTitle = `${title} — tenphi.me`;
@@ -49,6 +52,7 @@ const ogImageUrl = ogImage
     />
     <title>{siteTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="author" content="Andrey Yamanov" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" data-favicon />
