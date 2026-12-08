@@ -9,19 +9,19 @@ draft: true
 import LineChart from '../../components/charts/LineChart';
 import MeterList from '../../components/charts/MeterList';
 
-Once my Claude Code cloud sessions held two repositories instead of one, their hooks stopped running. The two were Cube Cloud, the app I work on, and Cube UI Kit, the design system under it. Their hooks run a lint check after every edit, a check at startup, and telemetry. With both in one session, the logs showed only the platform's own startup hook. Nothing failed, so nothing said so.
+Once my Claude Code cloud sessions held two repositories instead of one, the repositories' hooks stopped running. The two were Cube Cloud, the app I work on, and Cube UI Kit, the design system under it. Their hooks run a lint check after every edit, a check at startup, and telemetry. With both in one session, the logs showed only the platform's own startup hook. Nothing failed, so nothing said so.
 
 Where it did run, the lint hook alone stopped an agent on a real lint problem 48 times in three weeks.
 
 A job runner a colleague built on the Claude Agent SDK had the same problem. It starts every job in a work folder and clones the project below it. Across 99 sessions, the project's hooks never ran.
 
-Both start the agent in the folder above the repositories, and from there it sees little of them. Even with a single repository below, the hooks are gone.
+Both start the agent in the folder above the repositories, and from there it sees little of them. The cause is the starting folder, not the number of repositories: even with one repository below, the hooks are gone.
 
 **In short**
 
 - A coding agent session that starts above your repositories runs none of their hooks and loads their rules late.
 - harnesspm builds that session one harness from each repository, the libraries it installs, and a repository of your own.
-- A person, not the agent, decides what runs: a dependency's tools and hooks stay off until someone trusts its package.
+- You decide what runs: a dependency's tools and hooks stay off until someone trusts its package.
 
 ## A harness stops at the repository
 
@@ -29,7 +29,7 @@ An agent's **harness** is what steers and checks it from outside the model: `AGE
 
 A session that starts above the repositories loses more than hooks:
 
-- Claude Code reads settings, hooks and permissions included, only from the folder where the session starts. Even a repository added with `--add-dir` brought no hooks in my tests.
+- Claude Code reads its settings, including hooks and permissions, only from the folder where the session starts. Even a repository added with `--add-dir` brought no hooks in my tests.
 - Claude Code loads a repository's `CLAUDE.md` and skills late, only when the agent first reads or edits a file inside it.
 - Codex reads `AGENTS.md` files from the project root down to the folder it starts in, so the files inside the repositories don't load up front.
 
@@ -39,7 +39,7 @@ I don't expect an agent release to fix this soon. An agent can't just load every
 
 ## Three places, one harness
 
-The repositories' own files aren't enough. The checks my agents needed most live in the libraries they install, and part of how I work belongs to no team at all. So a session needs its harness from three places:
+Loading each repository's own files wouldn't be enough, though. The checks my agents needed most live in the libraries those repositories install, and part of how I work belongs to no team at all. So a session needs its harness from three places:
 
 - **each repository:** the team's rules, tools and hooks;
 - **the libraries each one installs:** their docs, rules and tools, at the installed version;
@@ -47,7 +47,7 @@ The repositories' own files aren't enough. The checks my agents needed most live
 
 **A harness should reach every repository in a session, and a person, not the agent, should choose what runs.**
 
-To put that harness together, I built [harnesspm](https://harnesspm.tenphi.me), the harness package manager, for Claude Code and Codex, on a laptop and in Claude Code cloud sessions.
+So I built [harnesspm](https://harnesspm.tenphi.me), the harness package manager, to put that harness together. Claude Code and Codex both use it, on a laptop and in Claude Code cloud sessions.
 
 ## One folder, every repository
 
@@ -92,15 +92,17 @@ To see whether an agent uses the block without being told, I asked Claude Code f
 
 The third step is the check the `node -e` sessions tried to make by hand.
 
-A dependency's tools and hooks run code, so they stay off until you add its package to `trust` in `harnesspm.json` and someone runs `approve`. Trusting UI Kit doesn't extend to Glaze, and with `"pin"`, harnesspm asks again for every new version. Rules and skills need no trust, but they are still instructions to your agent: `help <package>` prints them, so review them like code ([Trust and safety](https://harnesspm.tenphi.me/guides/trust)).
+A dependency's tools and hooks run code, though, so they stay off until you add its package to `trust` in `harnesspm.json` and someone runs `approve`. Trusting UI Kit doesn't extend to Glaze, and a package trusted with `"pin"` needs a new `approve` for every new version. Rules and skills need no trust, but they are still instructions to your agent: `help <package>` prints them, so review them like code ([Trust and safety](https://harnesspm.tenphi.me/guides/trust)).
 
-Other projects cover part of this. [TanStack Intent](https://tanstack.com/blog/from-docs-to-agents), [Next.js](https://nextjs.org/blog/next-16-3-ai-improvements) and [pnpm](https://pnpm.io/agent-skills) ship docs and skills from packages, but none of them installs hooks or decides which tools an agent may run. Claude Code and Codex have plugins too, but cloud sessions don't install the plugins a repository declares, and a plugin update never shows up in a pull request.
+Other projects ship docs and skills from packages too: [TanStack Intent](https://tanstack.com/blog/from-docs-to-agents), [Next.js](https://nextjs.org/blog/next-16-3-ai-improvements) and [pnpm](https://pnpm.io/agent-skills). None of them installs hooks or decides which tools an agent may run. Claude Code and Codex have plugins too, but cloud sessions don't install the plugins a repository declares, and a plugin update never shows up in a pull request.
 
 ## Your own harness, one more repository
 
 Repositories and their libraries carry what a team shares. How I work belongs to neither, so it lives in a repository of my own, next to the others in every session. I call it myness.
 
-Agents in cloud sessions once built and tested Cloud on a `node_modules` up to a week older than the checkout. The fix became one line in my rule for work repositories, and the same commit pointed two of my skills at it:
+A `~/.claude/CLAUDE.md` serves one agent on one machine and holds only text. My harness is a repository. Claude Code and Codex both get it, with its tools and hooks, on my laptop and in the cloud, and every lesson in it has a commit.
+
+Agents in cloud sessions used to build and test Cloud on a stale `node_modules`. The fix became one line in my rule for work repositories, and the same commit pointed two of my skills at it:
 
 > In a cloud session, start every Cloud task with `yarn install` in the Cloud clone, before any other yarn command, warning or not: its `node_modules` is the environment's snapshot, up to a week older than the checkout. A current install takes seconds.
 
@@ -117,9 +119,7 @@ A session-start hook brings the change to every machine, and a wrong lesson is o
 
 **A correction I give one agent reaches every later agent, on every machine.**
 
-Besides rules, myness holds notes on how my repositories relate, a handoff skill that lets another session pick up a task on any machine, a key-value store on a git branch for skills that remember things, and rules that load only in my work repositories.
-
-A `~/.claude/CLAUDE.md` serves one agent on one machine and holds only text. My harness is a repository that Claude Code and Codex both get, tools and hooks included, on my laptop and in the cloud, and every lesson in it has a commit.
+Besides rules, some of which load only in my work repositories, myness holds notes on how my repositories relate, a handoff skill that lets another session pick up a task on any machine, and a key-value store on a git branch for skills that remember things.
 
 I started myness on November 26, and in its first 12 days it got 40 changes, many of them one lesson from one session. It now holds about 240 KB of rules, notes and skills. Under 8 KB of that is always in context, and the rest loads when a step needs it. [myness-example](https://github.com/tenphi/myness-example) is a copy to start from ([Add your own harness](https://harnesspm.tenphi.me/guides/add-your-own)).
 
@@ -137,9 +137,9 @@ cd /home/user && npx -y @harnesspm/cli sync || true
 cd /home/user && npx -y @harnesspm/cli add /home/user/my-harness || true
 ```
 
-The setup script runs as you, before the agent starts, so it stands in for your `approve`: it grants the hooks of every repository and of the packages they trust, and they work from the first turn. An agent can run the same commands inside a session, but it can't grant itself permissions, and new hooks wait for a person ([Cloud sessions](https://harnesspm.tenphi.me/guides/cloud)).
+The setup script runs as you, before the agent starts, so it stands in for your `approve`: it grants the hooks of every repository and of the packages each one trusts, so the hooks work from the first turn. An agent can run the same commands inside a session, but it can't grant itself permissions, and new hooks wait for a person ([Cloud sessions](https://harnesspm.tenphi.me/guides/cloud)).
 
-The harnesspm lines end in `|| true` because a failing setup script stops every new session. A half-done sync would then go unnoticed, so run `npx -y @harnesspm/cli status` in a new session: it lists anything still waiting for a grant.
+The harnesspm lines end in `|| true` because a failing setup script stops every new session. With `|| true`, a half-done sync goes unnoticed, so run `npx -y @harnesspm/cli status` in a new session: it lists anything still waiting for a grant.
 
 ## What agents actually use
 
@@ -147,7 +147,7 @@ A setup script decides what a session loads, not what its agent uses. For months
 
 harnesspm can report tool runs with their exit codes, the docs and rules agents read, the skills they load, and session starts. Telemetry is off by default. A project turns it on in `harnesspm.json` with its own handler, and since the setting is committed, every teammate's session reports there too. Events never contain arguments, file contents or prompts ([Telemetry](https://harnesspm.tenphi.me/guides/telemetry)). Ours end up as OpenTelemetry traces.
 
-The numbers below are from the first three weeks at Cube, rounded. The data is early and incomplete. A session counts once it sends any event, a tool run included, and it had the hooks if it also sent an event that only the hooks send.
+The numbers below are from the first three weeks of harnesspm telemetry at Cube, rounded. The data is early and incomplete. A session counts as soon as it sends any event, even a tool run. It had the hooks if it also sent one that only the hooks send.
 
 <LineChart
   title="Sessions with the harness hooks"
@@ -198,7 +198,7 @@ What the data showed:
 
 [TODO before publishing: the after-fix numbers for both tools, once the fix is merged.]
 
-One more number matters most to anyone who ships a harness. Rule entries came into agents' context with the block about 2,400 times. Agents asked for a full rule or a docs page about 70 times, and loaded a skill once. Often the one line is all an agent reads, so write it before the docs page.
+For anyone who ships a harness, one comparison matters most. The block brought rule entries into agents' context about 2,400 times. Agents asked for a full rule or a docs page about 70 times, and loaded a skill once. Often the one line is all an agent reads, so write that line before you write the docs page.
 
 ## Where harnesspm stops
 
@@ -206,7 +206,7 @@ One more number matters most to anyone who ships a harness. Rule entries came in
 - **Each repository needs `init`.** A repository you can't change can still get rules and skills from your own harness.
 - **Library harnesses come from npm packages in `node_modules`.** Your own harness works in any repository, whatever its language.
 - **Codex Cloud isn't supported yet.**
-- **Few libraries ship a harness today.** harnesspm also reads the docs and skills packages ship for other tools ([Packages without a harness](https://harnesspm.tenphi.me/guides/use#packages-without-a-harness)), but on day one, most of what you get is your repositories' harness and your own.
+- **Few libraries ship a harness today.** harnesspm also reads the docs and skills that packages ship for other tools ([Packages without a harness](https://harnesspm.tenphi.me/guides/use#packages-without-a-harness)), but on day one, most of what you get is your repositories' harness and your own.
 
 ## Try it
 
@@ -232,7 +232,7 @@ What `init` changes in a repository:
 
 For a cloud environment, put the same steps in its setup script ([Cloud sessions](https://harnesspm.tenphi.me/guides/cloud)). To ship a harness from your own library, see [Share from a library](https://harnesspm.tenphi.me/guides/share). For your own way of working, copy [myness-example](https://github.com/tenphi/myness-example), and the next time an agent gets something wrong, tell it to remember.
 
-My cloud sessions hold several repositories now. The lint check runs again on every edit to UI Kit.
+My cloud sessions hold several repositories now, and the lint check runs again on every edit to UI Kit.
 
 If you try it, tell me in [GitHub Issues](https://github.com/tenphi/harnesspm/issues) where your harness still doesn't reach.
 
