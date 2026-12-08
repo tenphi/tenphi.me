@@ -13,7 +13,7 @@ Once my Claude Code cloud sessions held two repositories instead of one, the rep
 
 Where it did run, the lint hook alone stopped an agent on a real lint problem 48 times in three weeks.
 
-A job runner a colleague built on the Claude Agent SDK had the same problem. It starts every job in a work folder and clones the project below it. Across 99 sessions, the project's hooks never ran.
+A pipeline runner a colleague built on the Claude Agent SDK had the same problem. It starts every job in a work folder and clones the project below it. Across 99 sessions, the project's hooks never ran.
 
 Both start the agent in the folder above the repositories, and from there it sees little of them. The cause is the starting folder, not the number of repositories: even with one repository below, the hooks are gone.
 
@@ -84,7 +84,7 @@ With harnesspm, a library ships its harness inside its npm package, in a `harnes
 
 Each rule, doc and tool gets one line, not its full text, and `help` prints a rule when the agent needs it. UI Kit's block covers five packages in 40 lines. One line is enough to run a tool: the agent calls `npx -y @harnesspm/cli run glaze:contrast`, and the version the repository installed answers. A `bin` would run that version too, but an agent doesn't know a `bin` exists until a line in its context names it.
 
-To see whether an agent uses the block without being told, I asked Claude Code for a small status pill in a fresh app on UI Kit, without mentioning harnesspm or any tool. In 12 turns and 65 seconds, the agent:
+To see whether an agent uses the block without being told, I asked Claude Code for a small status pill in a fresh app on UI Kit, without mentioning harnesspm or any tool. In a single run of 12 turns and 65 seconds, the agent:
 
 1. read UI Kit's docs;
 2. checked the pill's color pairs with UI Kit's color tool;
@@ -102,7 +102,7 @@ Repositories and their libraries carry what a team shares. How I work belongs to
 
 A `~/.claude/CLAUDE.md` serves one agent on one machine and holds only text. My harness is a repository. Claude Code and Codex both get it, with its tools and hooks, on my laptop and in the cloud, and every lesson in it has a commit.
 
-Agents in cloud sessions used to build and test Cloud on a stale `node_modules`. The fix became one line in my rule for work repositories, and the same commit pointed two of my skills at it:
+Agents in cloud sessions used to build and test Cloud on a stale `node_modules`. The versions had moved since the snapshot, and a mismatch like that brings all kinds of trouble: incompatibilities, errors, wrong tool calls. The fix became one line in my rule for work repositories, and the same commit pointed two of my skills at it:
 
 > In a cloud session, start every Cloud task with `yarn install` in the Cloud clone, before any other yarn command, warning or not: its `node_modules` is the environment's snapshot, up to a week older than the checkout. A current install takes seconds.
 
@@ -192,7 +192,7 @@ The numbers below are from the first three weeks of harnesspm telemetry at Cube,
 
 What the data showed:
 
-- **Local setups drift.** A session has the hooks only if an install wrote them and a person granted them. Cloud sessions, built by a setup script, had them about 80% of the time, local ones about half.
+- **Local setups drift.** A session has the hooks only if an install wrote them and a person granted them. Cloud sessions, built by a setup script, had them about 80% of the time, local ones about half. The cloud sessions without them came from runners in cloud environments that aren't on this setup yet. They run hundreds of sessions a day that we rely on, which makes them slower to change, but they're next.
 - **Hooks work unnoticed.** The lint hook ran about 6,000 times, stayed quiet on clean edits, and spoke up only after an edit that caused a real problem.
 - **Tools need a usage line.** Two of my tools failed too often: UI Kit's color tool in over a quarter of its runs, Glaze's in most of them. Agents called them without the arguments they needed. Now `help <tool>` shows a tool's arguments in the command to run, and `check` warns about a tool that declares none. The fix reaches every project with its next install.
 
