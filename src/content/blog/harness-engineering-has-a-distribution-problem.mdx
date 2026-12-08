@@ -1,0 +1,179 @@
+---
+title: 'Harness engineering has a distribution problem'
+description: 'Coding agents rebuilt the same helpers in every session. harnesspm ships the rules, docs, tools and hooks of a library to each project that installs it.'
+date: 2026-12-08
+tags: ['ai', 'agents', 'devtools', 'webdev']
+draft: true
+---
+
+import LineChart from '../../components/charts/LineChart';
+import MeterList from '../../components/charts/MeterList';
+
+I wrote [Tasty](https://tasty.style), a styling engine, and [Glaze](https://github.com/tenphi/glaze), a color theme generator. I also build Cube UI Kit, the design system on top of them, and Cube Cloud runs on all three. For most of this year, the coding agents working in Cloud could find the docs of all three, after some searching, and had almost none of their tools.
+
+The docs were the smaller problem. They ship inside the npm packages, and agents found them in `node_modules`. What agents lacked was a way to check their work, so they built their own helpers in every session:
+
+- a throwaway test that mounts a component and prints its markup and CSS;
+- luminance math written by hand, to check a contrast;
+- a `node -e` call into Tasty, to see what a style compiles to.
+
+Each helper cost turns and tokens, and the next session started from scratch. Some were also wrong: a bare `renderStyles()` call loads none of the app's config, so tokens and recipes stay unresolved, and the output still looks right.
+
+The libraries already had code for every one of those checks. But a tool can't simply be copied into the projects that install a library. It has to run against the installed version, with the project's config. A helper hook, such as a lint run after every edit, lives in each agent's own settings, in that agent's format, and someone has to decide what an agent may run without asking. The one tool we did copy, the probe that prints what a component renders, ended up as two versions with hundreds of lines of difference.
+
+Nothing delivered a library's tools to the projects that install it.
+
+## Everyone writes a harness now
+
+This year, "harness engineering" became a common term, after posts by [OpenAI](https://openai.com/index/harness-engineering/) and by [Birgitta Böckeler](https://martinfowler.com/articles/harness-engineering.html) on martinfowler.com. Böckeler splits the harness that users of coding agents build into guides, which steer the agent before it acts, such as `AGENTS.md`, rules and skills, and sensors, which check its work after, such as linters and tests. In those terms, our agents had the guides and rebuilt the sensors in every session.
+
+Most writing on the topic assumes the harness lives in the repository where the agent starts. Mine has to reach further:
+
+- the libraries a project installs,
+- a person's own way of working, which belongs in no team's repository,
+- sessions that span several repositories,
+- cloud containers built from a fresh clone, and laptops set up months ago.
+
+**A harness should travel like code: inside the package, at the installed version, to wherever the agent runs, with a way to see that it arrived.**
+
+I built [harnesspm](https://harnesspm.tenphi.me), the harness package manager, to make a harness travel that way. harnesspm works with Claude Code and Codex.
+
+## Libraries ship their harness
+
+A library adds a `harness/` folder to its npm package, with rules, docs, skills, tools and hooks. A project runs `npx -y @harnesspm/cli init` once. From then on, every install gives the agent the harness of each dependency, at the installed version.
+
+The harness follows the dependency chain. UI Kit's manifest, shortened, passes on the harness of the packages it builds on and adds a tool of its own:
+
+```json
+{
+  "name": "uikit",
+  "extensions": {
+    "dev.harnesspm": {
+      "extends": ["@tenphi/glaze", "@tenphi/tasty", "@tenphi/eslint-plugin-tasty"],
+      "scripts": {
+        "colors": { "file": "./dev.harnesspm/scripts/colors.mjs", "allow": true }
+      }
+    }
+  }
+}
+```
+
+So an app that installs UI Kit gets the harness of Tasty and Glaze too, and UI Kit can patch a section of their rules where it knows better.
+
+Each install writes a short block into `AGENTS.md`, one line per rule, docs index and tool:
+
+```markdown
+## @tenphi/glaze (via @cube-dev/ui-kit)
+
+- Always-on rule: Glaze colors — Where colors come from, Checking a theme, Colors at runtime. Read it with `help @tenphi/glaze` (glaze:rules/colors)
+- Docs: .harnesspm/docs/glaze/llms.txt (glaze:docs)
+- Tool: `glaze:contrast` — Measure the WCAG and APCA contrast of a text color on a background (glaze:scripts/contrast)
+```
+
+harnesspm copies each package's docs into the project, under `.harnesspm/docs/`, and the docs line points to their index, so an agent reads and searches them like any other file. A package can also ship its docs as an MCP server, a tool the agent calls. Both ways have pros and cons: harnesspm supports both, and a project can exclude either.
+
+The tool line is the part that was missing. The agent runs `npx -y @harnesspm/cli run glaze:contrast`, always from the installed version. A hook is written once in the package, and harnesspm writes it into the settings of each agent. Nothing from a dependency runs until the project trusts that package, and trusting UI Kit doesn't trust Glaze ([Trust and safety](https://harnesspm.tenphi.me/guides/trust)).
+
+In a fresh app on UI Kit, I asked Claude Code for a small status pill, without mentioning harnesspm or any tool. In 12 turns and 65 seconds, the agent read UI Kit's docs, checked its color pairs with UI Kit's color tool, and verified its CSS with Tasty's `tasty:styles` tool, which reached it through UI Kit.
+
+[TanStack Intent](https://tanstack.com/blog/from-docs-to-agents), [Next.js](https://nextjs.org/blog/next-16-3-ai-improvements) and [pnpm](https://pnpm.io/agent-skills) already deliver docs and skills from packages, one library at a time. None of them installs hooks or decides which tools an agent may run. harnesspm uses the docs and skills of such packages too, once you list them ([Packages without a harness](https://harnesspm.tenphi.me/guides/use#packages-without-a-harness)).
+
+## Your own harness, in every repository
+
+Part of how I work belongs to no repository: push with a lease, never print a credential, write a handoff before a session ends with work left. My teammates work differently, and none of it belongs in the team's `AGENTS.md`.
+
+So harnesspm has one more layer: an **added harness**, a git repository of your own with rules, skills, tools and hooks. An added harness applies on top of every repository on your machine, and nothing from it is committed into them. A team can have one the same way.
+
+To start, copy [myness-example](https://github.com/tenphi/myness-example), a complete personal harness based on the one I use daily, make it yours, and add it once:
+
+```bash
+npx -y @harnesspm/cli add github:alex/harness
+```
+
+When you tell the agent "remember this" or "don't do that again", the starter's improve skill changes your harness, not the repository you work in. The next session, on any machine, behaves differently ([Add your own harness](https://harnesspm.tenphi.me/guides/add-your-own)).
+
+## Wherever the agent starts
+
+A Claude Code cloud session with several repositories starts in the folder above them. Claude Code reads settings only from the folder a session starts in, so none of the repositories' hooks run. One `npx -y @harnesspm/cli sync` in that folder writes every repository's hooks into its settings, with an `AGENTS.md` block that names each repository and its harness.
+
+A cloud session starts from a fresh clone, so the harness arrives with the install, and the install belongs in the environment's setup script. The setup script runs before the agent starts, and it runs as you, so the hooks are in place and granted from the first turn. Your own harness goes into the same script, and a session-start hook keeps it current: a rule fixed on your laptop in the morning is in your cloud session in the afternoon. An agent can run the same commands inside a session, but it can't grant itself permissions, so new hooks wait for a person ([Cloud sessions](https://harnesspm.tenphi.me/guides/cloud)).
+
+Codex's cloud works too: I run my review routines there. Its setup is more involved, and I haven't published it yet.
+
+## Now I can see it
+
+For months I could check whether any of this worked only in my own sessions, by reading their transcripts. My teammates run their agents in their own accounts and cloud environments, where I can't reach them.
+
+harnesspm can send events about how agents use the harness: tool runs and their exit codes, the docs and rules agents read, the skills they load, and session starts. Telemetry is off by default. A project turns it on in `harnesspm.json` with its own handler, a command or a file, and because the setting is committed, every teammate's session reports to it. Events never contain arguments, file contents or prompts ([Telemetry](https://harnesspm.tenphi.me/guides/telemetry)). Ours end up as OpenTelemetry traces.
+
+The numbers below are from the first three weeks at Cube, rounded. The data is early and incomplete.
+
+<LineChart
+  title="Sessions with the harness hooks"
+  description="Share of each week's agent sessions, Nov 17 – Dec 8"
+  summary="Cloud sessions had the harness hooks in 68 to 85 percent of each week's sessions, local sessions in 38 to 60 percent."
+  categoryName="Week"
+  categories={[
+    { label: 'Nov 17–22', short: 'Nov 17' },
+    { label: 'Nov 23–29', short: 'Nov 23' },
+    { label: 'Nov 30–Dec 6', short: 'Nov 30' },
+    { label: 'Dec 7–8', short: 'Dec 7', note: '2 days' },
+  ]}
+  series={[
+    { name: 'Cloud', tone: 'accent', values: [85, 68, 85, 82] },
+    { name: 'Local', tone: 'muted', values: [60, 38, 53, 58] },
+  ]}
+/>
+
+<MeterList
+  title="How tool runs ended"
+  description="Share of runs that exited with code 0, Nov 17 – Dec 8"
+  summary="The Tasty lint hook passed 99 percent of about 6,000 runs, the probe 88 percent of about 1,700, UI Kit's color tool 72 percent of about 320, and Glaze's color tool 35 percent of about 50."
+  unit="runs"
+  columns={['Tool', 'Runs', 'Exit code 0', 'The other runs']}
+  items={[
+    {
+      name: 'Tasty lint hook, on every edit',
+      total: '~6,000',
+      value: 99,
+      note: '48 stopped the agent with a real lint problem',
+    },
+    { name: 'The probe', total: '~1,700', value: 88 },
+    { name: "UI Kit's color tool", total: '~320', value: 72 },
+    {
+      name: "Glaze's color tool",
+      total: '~50',
+      value: 35,
+      note: 'most ended in a usage error',
+    },
+  ]}
+/>
+
+What the data showed:
+
+- **Laptop setups drift.** Cloud sessions, which a setup script builds, had the hooks about 80% of the time; local sessions, about half. Each gap is now a row in a dashboard instead of a vague feeling that "the agent ignores our rules".
+- **Hooks work unnoticed.** The lint hook ran thousands of times and caught a few dozen real problems before review.
+- **Tools need a usage line.** Two of my tools failed too often: UI Kit's color tool in over a quarter of its runs, Glaze's in most of them. Agents called them without the arguments they needed. Now `help <tool>` shows a tool's arguments in the command to run, and `check` warns about a tool that declares none.
+- **The one line is often all an agent reads.** Agents saw the block's lines about 2,400 times and loaded a skill once. So I write each line with the care I give an API name.
+
+[TODO before publishing: the after-fix numbers for both tools, once the fix is merged.]
+
+## When this is too much
+
+- **One repository, one agent, no shared libraries.** A hand-written `AGENTS.md` is fine.
+- **npm only, for dependencies.** An added harness works in any repository, whatever its language.
+- **Few libraries ship a harness today.** On day one, most of what you get is your project's, your team's and your own harness.
+
+## Try it
+
+```bash
+npx -y @harnesspm/cli init
+```
+
+Or ask your agent: "Run `npx -y @harnesspm/cli init` in this project and do what it prints." To ship a harness from a library, see [Share from a library](https://harnesspm.tenphi.me/guides/share). For your own way of working, start from [myness-example](https://github.com/tenphi/myness-example).
+
+The agents in Cloud now run the tools and hooks of Tasty, Glaze and UI Kit instead of writing their own helpers in every session. When one of them doesn't, I see it on a chart instead of in a review.
+
+If you try it, tell me in [GitHub Issues](https://github.com/tenphi/harnesspm/issues) where your harness still doesn't reach.
+
+**Links**: [Docs](https://harnesspm.tenphi.me) | [GitHub](https://github.com/tenphi/harnesspm) | [npm](https://www.npmjs.com/package/@harnesspm/cli) | [myness-example](https://github.com/tenphi/myness-example)
