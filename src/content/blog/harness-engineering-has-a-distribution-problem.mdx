@@ -30,7 +30,6 @@ This year, "harness engineering" became a common term, after posts by [OpenAI](h
 Most writing on the topic assumes the harness lives in the repository where the agent starts. Mine has to reach further:
 
 - the libraries a project installs,
-- a person's own way of working, which belongs in no team's repository,
 - sessions that span several repositories,
 - cloud containers built from a fresh clone, and laptops set up months ago.
 
@@ -78,27 +77,19 @@ In a fresh app on UI Kit, I asked Claude Code for a small status pill, without m
 
 [TanStack Intent](https://tanstack.com/blog/from-docs-to-agents), [Next.js](https://nextjs.org/blog/next-16-3-ai-improvements) and [pnpm](https://pnpm.io/agent-skills) already deliver docs and skills from packages, one library at a time. None of them installs hooks or decides which tools an agent may run. harnesspm uses the docs and skills of such packages too, once you list them ([Packages without a harness](https://harnesspm.tenphi.me/guides/use#packages-without-a-harness)).
 
-## Your own harness, in every repository
+## Several repositories, one session
 
-Part of how I work belongs to no repository: push with a lease, never print a credential, write a handoff before a session ends with work left. My teammates work differently, and none of it belongs in the team's `AGENTS.md`.
+Work often spans repositories: a fix in UI Kit and the Cloud code that uses it, or a library and the app that installs it. So a session often starts in the folder above them. A Claude Code cloud session with several repositories always does, and so does a person who opens a folder of clones. Claude Code reads settings only from the folder a session starts in, so none of the repositories' hooks run there.
 
-So harnesspm has one more layer: an **added harness**, a git repository of your own with rules, skills, tools and hooks. An added harness applies on top of every repository on your machine, and nothing from it is committed into them. A team can have one the same way.
+One `npx -y @harnesspm/cli sync` in that folder fixes it. It writes every repository's hooks into the folder's settings, and an `AGENTS.md` block that names each repository, its rules and its `help` command. The agent then runs each repository's tools at the version that repository installs, and the edit checks work in every repository ([Sessions that start above your repositories](https://harnesspm.tenphi.me/guides/use#sessions-that-start-above-your-repositories)).
 
-To start, copy [myness-example](https://github.com/tenphi/myness-example), a complete personal harness based on the one I use daily, make it yours, and add it once:
+Your own harness is one more repository in this setup. Part of how I work belongs to no team's repository: push with a lease, never print a credential, write a handoff before a session ends with work left. So it lives in a repository of my own, with rules, skills, tools and hooks, and harnesspm adds it on top of every repository, with nothing committed there. To start one, copy [myness-example](https://github.com/tenphi/myness-example), a personal harness based on the one I use daily ([Add your own harness](https://harnesspm.tenphi.me/guides/add-your-own)).
 
-```bash
-npx -y @harnesspm/cli add github:alex/harness
-```
+## In the cloud
 
-When you tell the agent "remember this" or "don't do that again", the starter's improve skill changes your harness, not the repository you work in. The next session, on any machine, behaves differently ([Add your own harness](https://harnesspm.tenphi.me/guides/add-your-own)).
+A cloud session starts from a fresh clone, so the harness arrives with the install, and the install belongs in the environment's setup script. The setup script runs before the agent starts, and it runs as you, so the hooks are in place and granted from the first turn. The same script runs the `sync` above, and adds your own harness from its repository, attached next to the others: a rule fixed on your laptop in the morning is in your cloud session in the afternoon. An agent can run the same commands inside a session, but it can't grant itself permissions, so new hooks wait for a person ([Cloud sessions](https://harnesspm.tenphi.me/guides/cloud)).
 
-## Wherever the agent starts
-
-A Claude Code cloud session with several repositories starts in the folder above them. Claude Code reads settings only from the folder a session starts in, so none of the repositories' hooks run. One `npx -y @harnesspm/cli sync` in that folder writes every repository's hooks into its settings, with an `AGENTS.md` block that names each repository and its harness.
-
-A cloud session starts from a fresh clone, so the harness arrives with the install, and the install belongs in the environment's setup script. The setup script runs before the agent starts, and it runs as you, so the hooks are in place and granted from the first turn. Your own harness goes into the same script, and a session-start hook keeps it current: a rule fixed on your laptop in the morning is in your cloud session in the afternoon. An agent can run the same commands inside a session, but it can't grant itself permissions, so new hooks wait for a person ([Cloud sessions](https://harnesspm.tenphi.me/guides/cloud)).
-
-Codex's cloud works too: I run my review routines there. Its setup is more involved, and I haven't published it yet.
+Codex Cloud isn't supported yet. I run my review routines there with a setup of my own, but it is more involved, and I haven't published it.
 
 ## Now I can see it
 
@@ -161,7 +152,7 @@ What the data showed:
 ## When this is too much
 
 - **One repository, one agent, no shared libraries.** A hand-written `AGENTS.md` is fine.
-- **npm only, for dependencies.** An added harness works in any repository, whatever its language.
+- **npm only, for dependencies.** Your own harness works in any repository, whatever its language.
 - **Few libraries ship a harness today.** On day one, most of what you get is your project's, your team's and your own harness.
 
 ## Try it
