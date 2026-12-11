@@ -12,22 +12,11 @@ import SessionMap from '../../components/illustrations/SessionMap';
 
 There are two kinds of bugs. The loud kind breaks something and complains. The other kind deletes itself from your system, leaves no address, and smiles. I spent the last weeks debugging the second kind.
 
-Mine hid in a Claude Code cloud session with two repositories: Cube, my app, and Cube UI Kit, its design system. Both ship hooks — lint after every edit, telemetry. The moment the second repository joined, all of them stopped. Nothing failed, so nothing said a word — for weeks, until I noticed some people's sessions were missing from our telemetry.
+Mine hid in a Claude Code cloud session with two repositories: Cube, my app, and Cube UI Kit, its design system. Both ship hooks — lint after every edit, telemetry. The moment the second repository joined, all of them stopped. Nothing failed, so nothing said a word. I only noticed weeks later, when some people's sessions never showed up in our telemetry.
 
 And here's the trap: **a check that is silent and a check that passes look exactly the same from the outside.**
 
-What did that silence cost? Where the hooks *did* run, the lint hook stopped an agent on a real problem **48 times in three weeks**. One stop, replayed on my blog — an agent gave a tag a raw hex hover color:
-
-```text
-tasty-lint: this edit left 1 Tasty lint problem in src/components/ui/Tag.tsx. Fix it. For an intentional exception, put `// eslint-disable-next-line tasty/<rule> -- <reason>` above the line.
-
-src/components/ui/Tag.tsx:11:46  tasty/no-raw-color-values  warning  Use a color token instead of raw hex color '#2563eb'. For an intentional one-off color, explicitly disable tasty/no-raw-color-values on this line with a reason.
-
-Rule pages:
-  tasty/no-raw-color-values  node_modules/.harnesspm/pkgs/@tenphi/eslint-plugin-tasty/docs/rules/no-raw-color-values.md
-```
-
-Unplug the sensor, and the agent strolls past all 48. None would have shipped — the local lint gate catches the same problems. But late: by then the agent has repeated the mistake everywhere it went, so it walks back through every spot and runs the gate again. Lots of tokens for nothing. Stopped at the edit, it fixes one line and doesn't make that mistake again in the session.
+What did that silence cost? Where the hooks *did* run, the lint hook stopped an agent on a real problem **48 times in three weeks**. Unplug it, and the agent strolls past all 48. None would have shipped: the local lint gate catches the same problems — late, after the agent has repeated the mistake everywhere it went and has to walk back through every spot. Lots of tokens for nothing. Stopped at the edit, it fixes one line and doesn't repeat the mistake that session.
 
 A colleague had the same wound: his runner clones the project into a subfolder, and across 99 sessions its hooks never ran once. Not 99 failures. 99 absences.
 
@@ -39,18 +28,29 @@ Both start the agent in the folder *above* the repositories — that's the cause
 
 An agent's **harness** is everything steering and checking it from outside the model: `AGENTS.md`, rules, docs, skills, tools, hooks. The term "harness engineering" came from posts by [OpenAI](https://openai.com/index/harness-engineering/) and [Birgitta Böckeler](https://martinfowler.com/articles/harness-engineering.html), who split it into **guides** (steer) and **sensors** (check).
 
-Guides are road signs. Sensors are the smoke detector in the hallway. Both only protect you if the house knows where they live — here's how the agents map their houses:
+Guides are road signs. Sensors are the smoke detector in the hallway. Here's ours going off — replayed on my blog, where an agent gave a tag a raw hex hover color:
+
+```text
+tasty-lint: this edit left 1 Tasty lint problem in src/components/ui/Tag.tsx. Fix it. For an intentional exception, put `// eslint-disable-next-line tasty/<rule> -- <reason>` above the line.
+
+src/components/ui/Tag.tsx:11:46  tasty/no-raw-color-values  warning  Use a color token instead of raw hex color '#2563eb'. For an intentional one-off color, explicitly disable tasty/no-raw-color-values on this line with a reason.
+
+Rule pages:
+  tasty/no-raw-color-values  node_modules/.harnesspm/pkgs/@tenphi/eslint-plugin-tasty/docs/rules/no-raw-color-values.md
+```
+
+Both only protect you if the house knows where they live — here's how the agents map their houses:
 
 - Claude Code reads its settings — hooks and permissions included — only from the session's start folder. Even `--add-dir` brought no hooks in my tests; a repository's `CLAUDE.md` and skills load late, on first touch.
 - Codex reads `AGENTS.md` files from the project root down to the start folder, so the repositories' own don't load up front.
 
 In our sessions, the guides arrived late and the sensors never showed up. A dead smoke detector never beeps — it goes quiet, indistinguishable from "no fire."
 
-Did I file a bug? No: it's policy, and a sound one. Agents can't just load everything below — a hook runs code, a permission skips a prompt, and any clone can bring either. An agent shouldn't grant itself access. Other agent CLIs work the same way, as far as I know (I haven't checked). And "support several repositories" alone wouldn't help: something still has to check what runs, measure it, and let a person grant it. That part was on us.
+Did I file a bug? No: it's policy, and a sound one. A hook runs code, a permission skips a prompt, and any clone can bring either — an agent shouldn't grant itself that. Other agent CLIs work the same way, as far as I know (I haven't checked). So "support several repositories" alone wouldn't help: something still has to check what runs, measure it, and let a person grant it. That part was on us.
 
 ## Three places, one harness
 
-The repositories' own files wouldn't be enough: the checks my agents needed most live in the libraries they install, and part of how I work belongs to no team. The harness comes from three places:
+The repositories' own files wouldn't be enough either: the checks my agents needed most live in the libraries they install, and part of how I work belongs to no team. The harness comes from three places:
 
 - **each repository:** the team's rules, tools and hooks;
 - **the libraries each one installs:** their docs, rules and tools, at the installed version;
@@ -58,7 +58,7 @@ The repositories' own files wouldn't be enough: the checks my agents needed most
 
 **A harness should reach every repository in a session, and a person, not the agent, should choose what runs.**
 
-So I built [harnesspm](https://harnesspm.tenphi.me), the harness package manager: a package manager whose packages are harnesses. It doesn't write your rules; it connects them. Claude Code and Codex both use it, on a laptop and in cloud sessions.
+So I built [harnesspm](https://harnesspm.tenphi.me), the harness package manager: a package manager whose packages are harnesses. Claude Code and Codex both use it, on a laptop and in cloud sessions. Here's each place in turn.
 
 ## One folder, every repository
 
@@ -78,7 +78,7 @@ A session started here doesn't load the agent rules of the repositories below �
 - `cube-ui-kit`: `/home/user/cube-ui-kit`. Harness: `npx -y @harnesspm/cli -C /home/user/cube-ui-kit help`.
 ```
 
-`sync` doesn't watch the folder: after a new clone, rerun it from a session-start hook, or ask the agent. Hand-written hooks stay — harnesspm edits only the entries it wrote. And every rule's ID starts with its package's name (`glaze:rules/colors`), so two repositories' rules never collide.
+Hand-written hooks stay: harnesspm edits only the entries it wrote. Rules can't collide either — every ID starts with its package's name, like `glaze:rules/colors`. And `sync` doesn't watch the folder: after a new clone, rerun it from a session-start hook, or ask the agent.
 
 ## Your agents were hand-writing luminance math
 
@@ -100,10 +100,6 @@ Every rule, doc and tool gets one line; `help` prints the rest on demand. That l
 
 The run I trusted most: I asked Claude Code for a status pill in a fresh UI Kit app, naming no tools. In 12 turns and 65 seconds: read UI Kit's docs, checked the pill's color pairs, verified the CSS with `tasty:styles` — a tool that reached the app through UI Kit. The agent never knew it had it; it read a line, and the line did the rest.
 
-Dependencies' tools and hooks run code, though, so they stay off until you add the package to `trust` in `harnesspm.json` and run `approve`. Trusting UI Kit doesn't extend to Glaze. Rules and skills need no trust, but they're still instructions — review them like code ([Trust and safety](https://harnesspm.tenphi.me/guides/trust)).
-
-An update can't turn on code you didn't trust. `true` follows upgrades — for your team's own packages. `"pin"` runs only the approved version, and each new one waits for `approve`: one command per upgrade, for the few outside packages that ship tools. Both choices are committed, so git shows who approved what, and when.
-
 [TanStack Intent](https://tanstack.com/blog/from-docs-to-agents), [Next.js](https://nextjs.org/blog/next-16-3-ai-improvements) and [pnpm](https://pnpm.io/agent-skills) ship docs and skills from packages too — none installs hooks or gates which tools an agent may run. And cloud sessions don't install repository-declared plugins.
 
 ## One more repository: me
@@ -112,15 +108,31 @@ Repositories and libraries carry what a team shares; how *I* work belongs to nei
 
 Example: agents kept building Cube on a stale `node_modules` (the cloud snapshot, a week older than the checkout). Always installing is my call — so the fix lives in my harness: one rule line, two skills pointed at the same commit.
 
-Every correction takes the same road. When an agent gets something wrong, I say "remember this," and it follows myness's steps: **Restate** the feedback as behavior, **Find** the text behind the current behavior, **Pick** the lever (script, note, rule, or deletion), **Check** and push as one commit. Two sessions pushing at once is an ordinary git conflict, and the agent resolves it. A wrong lesson doesn't last either: the next agent it misleads corrects it the same way.
+Every correction takes the same road. When an agent gets something wrong, I say "remember this," and it follows myness's steps: **Restate** the feedback as behavior, **Find** the text behind the current behavior, **Pick** the lever (script, note, rule, or deletion), **Check** and push as one commit.
 
 **A correction I give one agent reaches every later agent, on every machine.**
 
-Myness also holds notes on how the repositories relate, a handoff skill, and a git-branch key-value store for remembering skills. First 12 days: 40 changes. It holds ~240 KB, under 8 KB always in context — and it stays there. Always-on text is short lines that point at rules and skills loaded on demand, work rules load only in work repositories, and `check` prints the always-on size on every change. Deletion is a lever too: a lesson that contradicts an old one replaces it. [myness-example](https://github.com/tenphi/myness-example) is a copy to start from ([Add your own harness](https://harnesspm.tenphi.me/guides/add-your-own)).
+Two sessions pushing at once is an ordinary git conflict, and the agent resolves it. A wrong lesson doesn't last either: the next agent it misleads corrects it the same way.
+
+Myness also holds notes on how the repositories relate, a handoff skill, and a git-branch key-value store for remembering skills. First 12 days: 40 changes, ~240 KB. Under 8 KB of it is always in context, and it stays that way: always-on text is short lines pointing at rules and skills loaded on demand, work rules load only in work repositories, and `check` prints the always-on size on every change. A lesson that contradicts an old one replaces it. [myness-example](https://github.com/tenphi/myness-example) is a copy to start from ([Add your own harness](https://harnesspm.tenphi.me/guides/add-your-own)).
+
+## A person turns it on
+
+The three places hand the agent text — rules, docs, skills — and code: hooks and tools. Text works from the first sync. Code waits for a person:
+
+- **the repository's own** goes through review, like any other code;
+- **a library's** stays off until you add the package to `trust` in `harnesspm.json` and run `approve` — trusting UI Kit doesn't extend to Glaze;
+- **your own harness** is trusted when you `add` it.
+
+An update can't turn on code you didn't trust. `true` follows upgrades — for your team's own packages. `"pin"` runs only the approved version, and each new one waits for `approve`: one command per upgrade, for the few outside packages that ship tools.
+
+The approval lives in the repo: `trust` in `harnesspm.json`, plus a lock that hashes every rule, doc, skill, tool and hook. A pull request shows every change, git shows who approved what and when, and a teammate's first clone needs no step — their install runs the sync, and what the team trusted switches on.
+
+And the agent? It never adds to `trust` on its own, and when it runs harnesspm, new hooks and permissions wait for a person — unless they're already merged. Text needs no trust, but it's still instructions — review it like code ([Trust and safety](https://harnesspm.tenphi.me/guides/trust)).
 
 ## In the cloud
 
-A cloud session starts from fresh clones in `/home/user` — and in that folder with several repositories. So all three sources go in the setup script:
+A cloud session starts from fresh clones in `/home/user` — the folder above them — with nobody at a terminal to run `approve`. The setup script covers both, so all three places go in it:
 
 ```bash
 # Each install syncs its repository's harness
@@ -132,11 +144,11 @@ cd /home/user && npx -y @harnesspm/cli sync || true
 cd /home/user && npx -y @harnesspm/cli add /home/user/my-harness || true
 ```
 
-The setup script runs as you, before the agent starts, standing in for your `approve`: hooks work from the first turn. An agent can't grant itself permissions ([Cloud sessions](https://harnesspm.tenphi.me/guides/cloud)). Since `|| true` hides a failing sync, run `npx -y @harnesspm/cli status` to spot pending grants.
+It runs as you, before the agent starts, standing in for your `approve`: hooks work from the first turn ([Cloud sessions](https://harnesspm.tenphi.me/guides/cloud)). Since `|| true` hides a failing sync, run `npx -y @harnesspm/cli status` to spot pending grants.
 
 ## What agents actually use
 
-The setup script decides what loads, not what the agent uses — so harnesspm reports tool runs, docs and rules read, skills loaded, session starts. Telemetry is off by default; a project enables it in `harnesspm.json` with its own handler, committed, so teammates' sessions report too. Events carry no arguments, file contents or prompts ([Telemetry](https://harnesspm.tenphi.me/guides/telemetry)).
+The setup script decides what loads, not what the agent uses — so harnesspm measures that too: tool runs, docs and rules read, skills loaded, session starts. Telemetry is off by default; a project enables it in `harnesspm.json` with its own handler, committed, so teammates' sessions report too. Events carry no arguments, file contents or prompts ([Telemetry](https://harnesspm.tenphi.me/guides/telemetry)).
 
 First three weeks at Cube, rounded and incomplete:
 
@@ -191,7 +203,7 @@ Rule entries entered agents' context ~2,400 times; a full rule or docs page ~70 
 
 ## Where harnesspm stops
 
-- **It's just a connector.** Where repositories already work together without it — a single one with no shared libraries, or `AGENTS.md`-only ones — you don't need it.
+- **It's just a connector.** It doesn't write your rules, and where repositories already work together without it — a single one with no shared libraries, or `AGENTS.md`-only ones — you don't need it.
 - **Each repository needs `init`**, though an unchangeable one can still get rules and skills from your own harness.
 - **Library harnesses come from npm packages**; your own harness works in any language. harnesspm runs with npm, pnpm or Yarn; Windows isn't tested yet.
 - **Codex Cloud works, with more steps**: an agent manages its setup. Specific docs will follow once I have data.
@@ -199,15 +211,13 @@ Rule entries entered agents' context ~2,400 times; a full rule or docs page ~70 
 
 ## Try it
 
-In each repository, `npx -y @harnesspm/cli init` — then in the folder above them, `npx -y @harnesspm/cli sync`. Or ask your agent: "Run `npx -y @harnesspm/cli init` in this project and do what it prints."
+Ask your agent: "Run `npx -y @harnesspm/cli init` in this project and do what it prints." Or run it yourself in each repository, then `npx -y @harnesspm/cli sync` in the folder above them.
 
-`init` adds a dev dependency with a `postinstall` sync, committed files (`harnesspm.json`, an `AGENTS.md` block, an `@AGENTS.md` line in `CLAUDE.md`, and a lock file hashing every rule, doc, skill, tool and hook — changes show up in pull requests), and per-machine files out of git.
-
-A teammate's first clone needs no step: their install runs the sync, and the tools your team already trusted switch on. The approval lives in the repo.
+`init` adds harnesspm as a dev dependency with a `postinstall` sync, writes the committed files (`harnesspm.json`, the `AGENTS.md` block, an `@AGENTS.md` line in `CLAUDE.md`, the lock), keeps per-machine files out of git, and lists what waits for you.
 
 Cloud setups: [Cloud sessions](https://harnesspm.tenphi.me/guides/cloud). Shipping from a library: [Share from a library](https://harnesspm.tenphi.me/guides/share). Your own way of working: copy [myness-example](https://github.com/tenphi/myness-example) — and next time an agent gets something wrong, tell it to remember.
 
-My cloud sessions hold several repositories now, and the lint check runs again on every UI Kit edit. The sensor is back on the hallway wall. It still doesn't beep — that's what a working one looks like. Just remember it's there.
+My cloud sessions hold several repositories now, and the lint check runs again on every UI Kit edit. The sensor is back on the hallway wall. It's quiet again — but now quiet means "no fire."
 
 If you try it, tell me in [GitHub Issues](https://github.com/tenphi/harnesspm/issues) where your harness still doesn't reach.
 
