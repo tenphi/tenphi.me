@@ -16,16 +16,23 @@
 
 - Always-on rule: Linting Tasty styles — After you change styles, Exceptions. Read it with `help @tenphi/eslint-plugin-tasty` (tasty-lint:rules/usage)
 - Docs: .harnesspm/docs/tasty-lint/llms.txt (tasty-lint:docs)
+- Tool: `tasty-lint:check` — Lint files or folders with only the tasty/* rules, as the project's Oxlint or ESLint config sets them (else the recommended preset, or --strict), and print each problem with its rule's page (tasty-lint:scripts/check)
+- Edit files with your file tools, not shell commands such as `sed`, so the hook that checks each edit runs (tasty-lint:hooks/check-edit)
 
 ## @tenphi/glaze
 
 - Always-on rule: Glaze colors — Where colors come from, Checking a theme, Colors at runtime. Read it with `help @tenphi/glaze` (glaze:rules/colors)
 - Docs: .harnesspm/docs/glaze/llms.txt (glaze:docs)
+- Tool: `glaze:inspect` — Resolve a theme or palette in light, dark and high contrast, and check every contrast floor (filter with --color, --theme) (glaze:scripts/inspect)
+- Tool: `glaze:color` — Resolve one color without a theme: its values and tone in light, dark and high contrast, and its contrast on a --base (over a --backdrop when the base is translucent) (glaze:scripts/color)
+- Tool: `glaze:contrast` — Measure the WCAG and APCA contrast of a text color on a background (glaze:scripts/contrast)
+- Tool: `glaze:audit` — Find color math written by hand (luminance, WCAG ratios, sRGB gamma, compositing, hex, color regexes) in files or folders, and name the Glaze API that replaces each (glaze:scripts/audit)
 
 ## @tenphi/tasty
 
 - Always-on rule: Tasty styles — Writing styles, Checking styles. Read it with `help @tenphi/tasty` (tasty:rules/usage)
 - Docs: .harnesspm/docs/tasty/llms.txt (tasty:docs)
+- Tool: `tasty:styles` — Print the CSS a Tasty styles object produces and report rendering warnings, including unknown token references when the --setup config defines tokens (tasty:scripts/styles)
 
 <!-- END:harnesspm -->
 
