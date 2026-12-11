@@ -18,7 +18,9 @@ And here's the trap: **a check that is silent and a check that passes look exact
 
 What did that silence cost? Where the hooks *did* run, the lint hook stopped an agent on a real problem **48 times in three weeks**. Unplug it, and the agent strolls past all 48. None would have shipped: the local lint gate catches the same problems — late, after the agent has repeated the mistake everywhere it went and has to walk back through every spot. Lots of tokens for nothing. Stopped at the edit, it fixes one line and doesn't repeat the mistake that session.
 
-Hooks were the smaller loss, though. **Tools are what agents need most**: the probes they run to check their own work — render a component, print the CSS a style produces, resolve a color token, measure a contrast. Without them, an agent fakes what it can: slower, pricier, and sometimes wrong. Docs go the same way. An agent that can't reach a library's docs guesses how it works from familiar patterns — plausible, not real. Or it goes looking for them: more tool calls, more tokens.
+Hooks were the smaller loss, though. Picture the smartest person on Earth, stranded on an island. Plenty of knowledge, plenty of resources — but no tools, and no idea how this particular island works. Every next step starts with building something from scratch and learning by trial. That's an agent without its harness.
+
+**Tools and docs are what agents need most.** Tools are the probes they run to check their own work — render a component, print the CSS a style produces, resolve a color token, measure a contrast. Without them, an agent builds its own from scratch: slower, pricier, and sometimes wrong. Docs are the knowledge of the place. Without them, an agent guesses how a library works from familiar patterns — plausible, not real. Or it goes looking: more tool calls, more tokens.
 
 So there are two jobs, and both matter: bring every repository's harness into a session that spans several, and bring each repository the harness of the dependencies you approved.
 
