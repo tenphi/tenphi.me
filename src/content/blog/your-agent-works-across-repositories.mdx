@@ -22,9 +22,7 @@ Hooks were the smaller loss, though. Picture the smartest person on Earth, stran
 
 **Tools and docs are what agents need most.** Tools are the probes they run to check their own work — render a component, print the CSS a style produces, resolve a color token, measure a contrast. Without them, an agent builds its own from scratch: slower, pricier, and sometimes wrong. Ours called Tasty, my styling engine, through a `node -e` one-liner — no app config, so the CSS looked right and was wrong. Docs are the knowledge of the place. Without them, an agent guesses how a library works from familiar patterns — plausible, not real. Or it goes looking: more tool calls, more tokens.
 
-So there are two jobs, and both matter: bring every repository's harness into a session that spans several, and bring each repository the harness of the dependencies you approved. The whole problem, and the fix, in one picture:
-
-<ReachMatrix />
+So there are two jobs, and both matter: bring every repository's harness into a session that spans several, and bring each repository the harness of the dependencies you approved.
 
 ## The smoke detector
 
@@ -64,7 +62,11 @@ Both jobs take three places, not two. The tools and docs my agents needed most l
 
 **A harness should reach every repository in a session and every library they install — and a person, not the agent, should choose what runs.**
 
-So I built [harnesspm](https://harnesspm.tenphi.me), the harness package manager: a package manager whose packages are harnesses. Claude Code and Codex both use it, on a laptop and in cloud sessions. Here's each place in turn.
+So I built [harnesspm](https://harnesspm.tenphi.me), the harness package manager: a package manager whose packages are harnesses. Claude Code and Codex both use it, on a laptop and in cloud sessions. Here's what reaches the agent, without it and with it:
+
+<ReachMatrix />
+
+Now each place in turn.
 
 ## One folder, every repository
 
