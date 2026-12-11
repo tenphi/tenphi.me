@@ -183,8 +183,8 @@ Here's what Cube's telemetry shows from Nov 17, when it started, to Dec 11. The 
 
 <MeterList
   title="How tool runs ended"
-  description="Share of runs that exited with code 0, Nov 17 – Dec 11"
-  summary="The Tasty lint hook passed 99 percent of about 6,400 runs, the render probe 88 percent of about 1,800, UI Kit's color tool 75 percent of about 360, and Glaze's color tool 36 percent of about 50."
+  description="Share of runs that exited with code 0, Nov 17 – Dec 11, job runners left out"
+  summary="The Tasty lint hook passed 99 percent of about 6,400 runs, the render probe 89 percent of about 1,700, UI Kit's color tool all of about 130, and Glaze's color tool 36 percent of about 50."
   unit="runs"
   columns={['Tool', 'Runs', 'Exit code 0', 'The other runs']}
   items={[
@@ -194,13 +194,8 @@ Here's what Cube's telemetry shows from Nov 17, when it started, to Dec 11. The 
       value: 99,
       note: '52 stopped the agent with a real lint problem',
     },
-    { name: 'The render probe', total: '~1,800', value: 88 },
-    {
-      name: "UI Kit's color tool",
-      total: '~360',
-      value: 75,
-      note: 'every failure in one automated batch',
-    },
+    { name: 'The render probe', total: '~1,700', value: 89 },
+    { name: "UI Kit's color tool", total: '~130', value: 100 },
     {
       name: "Glaze's color tool",
       total: '~50',
@@ -211,9 +206,9 @@ Here's what Cube's telemetry shows from Nov 17, when it started, to Dec 11. The 
 />
 
 - **Local setups drift.** Cloud sessions built by a script had the hooks about 80% of the time, and local ones about half. Hooks exist only if an install wrote them and a person allowed them.
-- **Agents use tools a lot.** They ran the render probe about 1,800 times. The lint hook stopped an agent 52 times.
+- **Agents use tools a lot.** They ran the render probe about 1,700 times. The lint hook stopped an agent 52 times.
 - **Hooks work unnoticed.** The lint hook ran about 6,400 times. It stayed quiet on clean edits and spoke up only on a real problem, which is exactly what you want from it.
-- **Failures come in bursts.** Every failure of UI Kit's color tool came from one batch of 11 automated sessions on a single morning. Outside it, all 161 runs through Dec 11 passed. Every failure of Glaze's came from one session: 34 usage errors before it got the arguments right. So the first call is the one that needs help: `help <tool>` now prints the arguments, and `check` warns about tools that declare none.
+- **Tools need a usage line.** Every failure of Glaze's color tool came from one session: 34 usage errors before the agent got the arguments right. So the first call is the one that needs help: `help <tool>` now prints the arguments, and `check` warns about tools that declare none.
 
 Rule entries got into agents' context about 2,800 times, a full rule or docs page about 90 times, and a skill just once. So the one-line entry matters most: write it before the docs page.
 
