@@ -1,6 +1,6 @@
 ---
 title: "Your agent works across repositories. Its harness doesn't."
-description: 'A coding agent session that spans several repositories runs none of their hooks — silently. harnesspm builds one harness from every repository, the libraries they install and your own.'
+description: 'Agents check their work with tools and hooks. A session that spans several repositories silently loses them, and the tools libraries ship never reach agents at all. harnesspm builds one harness from every repository, the libraries they install and your own.'
 date: 2026-12-08
 tags: ['ai', 'agents', 'devtools', 'webdev']
 draft: true
@@ -12,23 +12,21 @@ import SessionMap from '../../components/illustrations/SessionMap';
 
 There are two kinds of bugs. The loud kind breaks something and complains. The other kind deletes itself from your system, leaves no address, and smiles. I spent the last weeks debugging the second kind.
 
-Mine hid in a Claude Code cloud session with two repositories: Cube, my app, and Cube UI Kit, its design system. Both ship hooks — lint after every edit, telemetry. The moment the second repository joined, all of them stopped. Nothing failed, so nothing said a word. I only noticed weeks later, when some people's sessions never showed up in our telemetry.
+Mine hid in a Claude Code cloud session with two repositories: Cube, my app, and Cube UI Kit, its design system. Both ship a harness for agents — tools that render a component or check a color, hooks that lint every edit and report telemetry. The moment the second repository joined, the hooks stopped, and the tools slipped out of reach. Nothing failed, so nothing said a word. I only noticed weeks later, when some people's sessions never showed up in our telemetry.
 
 And here's the trap: **a check that is silent and a check that passes look exactly the same from the outside.**
 
 What did that silence cost? Where the hooks *did* run, the lint hook stopped an agent on a real problem **48 times in three weeks**. Unplug it, and the agent strolls past all 48. None would have shipped: the local lint gate catches the same problems — late, after the agent has repeated the mistake everywhere it went and has to walk back through every spot. Lots of tokens for nothing. Stopped at the edit, it fixes one line and doesn't repeat the mistake that session.
 
-A colleague had the same wound: his runner clones the project into a subfolder, and across 99 sessions its hooks never ran once. Not 99 failures. 99 absences.
+Hooks were the smaller loss, though. **Tools are what agents need most**: the probes they run to check their own work — render a component, print the CSS a style produces, resolve a color token, measure a contrast. Without them, an agent fakes what it can: slower, pricier, and sometimes wrong. Docs go the same way. An agent that can't reach a library's docs guesses how it works from familiar patterns — plausible, not real. Or it goes looking for them: more tool calls, more tokens.
 
-Both start the agent in the folder *above* the repositories — that's the cause, not the count. One repo below the start line and the hooks are gone. The whole problem, and the fix, in one picture:
-
-<SessionMap />
+So there are two jobs, and both matter: bring every repository's harness into a session that spans several, and bring each repository the harness of the dependencies you approved.
 
 ## The smoke detector
 
 An agent's **harness** is everything steering and checking it from outside the model: `AGENTS.md`, rules, docs, skills, tools, hooks. The term "harness engineering" came from posts by [OpenAI](https://openai.com/index/harness-engineering/) and [Birgitta Böckeler](https://martinfowler.com/articles/harness-engineering.html), who split it into **guides** (steer) and **sensors** (check).
 
-Guides are road signs. Sensors are the smoke detector in the hallway. Here's ours going off — replayed on my blog, where an agent gave a tag a raw hex hover color:
+Guides are road signs. Sensors come in two kinds: the smoke detector in the hallway, which goes off by itself — a hook — and the instruments in the drawer, which the agent picks up to measure — tools. Here's the detector going off, replayed on my blog, where an agent gave a tag a raw hex hover color:
 
 ```text
 tasty-lint: this edit left 1 Tasty lint problem in src/components/ui/Tag.tsx. Fix it. For an intentional exception, put `// eslint-disable-next-line tasty/<rule> -- <reason>` above the line.
@@ -39,24 +37,30 @@ Rule pages:
   tasty/no-raw-color-values  node_modules/.harnesspm/pkgs/@tenphi/eslint-plugin-tasty/docs/rules/no-raw-color-values.md
 ```
 
-Both only protect you if the house knows where they live — here's how the agents map their houses:
+All of it only protects you if the house knows where it lives — here's how the agents map their houses:
 
 - Claude Code reads its settings — hooks and permissions included — only from the session's start folder. Even `--add-dir` brought no hooks in my tests; a repository's `CLAUDE.md` and skills load late, on first touch.
 - Codex reads `AGENTS.md` files from the project root down to the start folder, so the repositories' own don't load up front.
 
-In our sessions, the guides arrived late and the sensors never showed up. A dead smoke detector never beeps — it goes quiet, indistinguishable from "no fire."
+In our sessions, the docs and tools arrived late, and the hooks never showed up. A dead smoke detector never beeps — it goes quiet, indistinguishable from "no fire."
+
+A colleague had the same wound: his runner clones the project into a subfolder, and across 99 sessions its hooks never ran once. Not 99 failures. 99 absences.
+
+Both start the agent in the folder *above* the repositories — that's the cause, not the count. One repo below the start line and the hooks are gone. The whole problem, and the fix, in one picture:
+
+<SessionMap />
 
 Did I file a bug? No: it's policy, and a sound one. A hook runs code, a permission skips a prompt, and any clone can bring either — an agent shouldn't grant itself that. Other agent CLIs work the same way, as far as I know (I haven't checked). So "support several repositories" alone wouldn't help: something still has to check what runs, measure it, and let a person grant it. That part was on us.
 
 ## Three places, one harness
 
-The repositories' own files wouldn't be enough either: the checks my agents needed most live in the libraries they install, and part of how I work belongs to no team. The harness comes from three places:
+The repositories' own files wouldn't be enough either: the tools and docs my agents needed most live in the libraries they install, and part of how I work belongs to no team. The harness comes from three places:
 
 - **each repository:** the team's rules, tools and hooks;
 - **the libraries each one installs:** their docs, rules and tools, at the installed version;
 - **me:** how I work, everywhere.
 
-**A harness should reach every repository in a session, and a person, not the agent, should choose what runs.**
+**A harness should reach every repository in a session and every library they install — and a person, not the agent, should choose what runs.**
 
 So I built [harnesspm](https://harnesspm.tenphi.me), the harness package manager: a package manager whose packages are harnesses. Claude Code and Codex both use it, on a laptop and in cloud sessions. Here's each place in turn.
 
@@ -82,9 +86,9 @@ Hand-written hooks stay: harnesspm edits only the entries it wrote. Rules can't 
 
 ## Your agents were hand-writing luminance math
 
-Without the libraries' checks, agents improvised — and improvisation shows what an agent does with no tools. They called Tasty, my styling engine, via a `node -e` one-liner (no app config, so the CSS looked right and was wrong), hand-wrote luminance math for contrast checks, or mounted components in throwaway tests just to print markup — the render probe's exact job.
+Without the libraries' probes, agents improvised — and improvisation shows what an agent does with no tools. They called Tasty, my styling engine, via a `node -e` one-liner (no app config, so the CSS looked right and was wrong), hand-wrote luminance math for contrast checks, or mounted components in throwaway tests just to print markup — the render probe's exact job.
 
-The punchline: Tasty, Glaze (my color theme generator) and UI Kit already had real checks for all of it. As library code, they never reached the agents. The checks existed. The wiring didn't.
+The punchline: Tasty, Glaze (my color theme generator) and UI Kit already had real tools for all of it. As library code, they never reached the agents. The tools existed. The wiring didn't.
 
 With harnesspm, a library ships its harness in a `harness/` folder inside its npm package, and each install writes a short block into the repository's `AGENTS.md`. Harnesses follow the dependency chain — an app on UI Kit gets Tasty's and Glaze's too, at the installed versions:
 
@@ -96,7 +100,15 @@ With harnesspm, a library ships its harness in a `harness/` folder inside its np
 - Tool: `glaze:contrast` — Measure the WCAG and APCA contrast of a text color on a background (glaze:scripts/contrast)
 ```
 
-Every rule, doc and tool gets one line; `help` prints the rest on demand. That line is enough: the agent runs `npx -y @harnesspm/cli run glaze:contrast`, and the installed version answers. A `bin` would too — but an agent won't know it exists until a context line names it.
+Every rule, doc and tool gets one line; `help` prints the rest on demand. That line is enough. The agent runs `npx -y @harnesspm/cli run glaze:contrast '#2563eb' '#ffffff'`, and the installed version answers:
+
+```text
+#2563eb on #ffffff
+WCAG 5.17:1  ✓ AA (4.5)  ✗ AAA (7)  ✓ AA-large (3)  ✓ AAA-large (4.5)
+APCA Lc 74.9  ✗ preferred (90)  ✗ body (75)  ✓ content (60)  ✓ large (45)  ✓ non-text (30)  ✓ min (15)
+```
+
+That's the luminance math in one call — the library's own, not the agent's memory of it. A `bin` would answer too, but an agent won't know it exists until a context line names it. The docs line works the same way: the agent reads the installed version's pages instead of guessing from patterns or hunting for them.
 
 The run I trusted most: I asked Claude Code for a status pill in a fresh UI Kit app, naming no tools. In 12 turns and 65 seconds: read UI Kit's docs, checked the pill's color pairs, verified the CSS with `tasty:styles` — a tool that reached the app through UI Kit. The agent never knew it had it; it read a line, and the line did the rest.
 
@@ -194,6 +206,7 @@ First three weeks at Cube, rounded and incomplete:
 />
 
 - **Local setups drift.** Script-built cloud sessions had the hooks ~80% of the time; local ones, ~half — hooks exist only if an install wrote them and a person granted them.
+- **Probes do the heavy lifting.** The render probe answered ~1,700 times; the lint hook spoke up 48.
 - **Hooks work unnoticed.** The lint hook ran ~6,000 times, quiet on clean edits, speaking up only on a real problem. A good sensor is boring. That's the point.
 - **Tools need a usage line.** UI Kit's color tool failed in over a quarter of runs, Glaze's in most — agents called them argument-less, like handing a stranger a tool to use by eye. Now `help <tool>` prints the arguments and `check` warns about tools that declare none.
 
@@ -217,7 +230,7 @@ Ask your agent: "Run `npx -y @harnesspm/cli init` in this project and do what it
 
 Cloud setups: [Cloud sessions](https://harnesspm.tenphi.me/guides/cloud). Shipping from a library: [Share from a library](https://harnesspm.tenphi.me/guides/share). Your own way of working: copy [myness-example](https://github.com/tenphi/myness-example) — and next time an agent gets something wrong, tell it to remember.
 
-My cloud sessions hold several repositories now, and the lint check runs again on every UI Kit edit. The sensor is back on the hallway wall. It's quiet again — but now quiet means "no fire."
+My cloud sessions hold several repositories now: the probes are back in the drawer, and the lint check runs again on every UI Kit edit. The smoke detector is quiet again — but now quiet means "no fire."
 
 If you try it, tell me in [GitHub Issues](https://github.com/tenphi/harnesspm/issues) where your harness still doesn't reach.
 
