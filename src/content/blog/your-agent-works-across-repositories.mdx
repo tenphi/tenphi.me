@@ -20,7 +20,7 @@ What did that silence cost? Where the hooks *did* run, the lint hook stopped an 
 
 Hooks were the smaller loss, though. Picture the smartest person on Earth, stranded on an island. Plenty of knowledge, plenty of resources — but no tools, and no idea how this particular island works. Every next step starts with building something from scratch and learning by trial. That's an agent without its harness. Hand it tools and a guide to the place, and it moves faster — and likely better, because both carry the experience of the people who were there first.
 
-**Tools and docs are what agents need most.** Tools are the probes they run to check their own work — render a component, print the CSS a style produces, resolve a color token, measure a contrast. Without them, an agent builds its own from scratch: slower, pricier, and sometimes wrong. Docs are the knowledge of the place. Without them, an agent guesses how a library works from familiar patterns — plausible, not real. Or it goes looking: more tool calls, more tokens.
+**Tools and docs are what agents need most.** Tools are the probes they run to check their own work — render a component, print the CSS a style produces, resolve a color token, measure a contrast. Without them, an agent builds its own from scratch: slower, pricier, and sometimes wrong. Ours called Tasty, my styling engine, through a `node -e` one-liner — no app config, so the CSS looked right and was wrong. Docs are the knowledge of the place. Without them, an agent guesses how a library works from familiar patterns — plausible, not real. Or it goes looking: more tool calls, more tokens.
 
 So there are two jobs, and both matter: bring every repository's harness into a session that spans several, and bring each repository the harness of the dependencies you approved.
 
@@ -39,7 +39,7 @@ Rule pages:
   tasty/no-raw-color-values  node_modules/.harnesspm/pkgs/@tenphi/eslint-plugin-tasty/docs/rules/no-raw-color-values.md
 ```
 
-All of it only protects you if the house knows where it lives — here's how the agents map their houses:
+None of it helps if the agent can't find it. Here's where agents look:
 
 - Claude Code reads its settings — hooks and permissions included — only from the session's start folder. Even `--add-dir` brought no hooks in my tests; a repository's `CLAUDE.md` and skills load late, on first touch.
 - Codex reads `AGENTS.md` files from the project root down to the start folder, so the repositories' own don't load up front.
@@ -56,7 +56,7 @@ Did I file a bug? No: it's policy, and a sound one. A hook runs code, a permissi
 
 ## Three places, one harness
 
-The repositories' own files wouldn't be enough either: the tools and docs my agents needed most live in the libraries they install, and part of how I work belongs to no team. The harness comes from three places:
+Both jobs take three places, not two. The tools and docs my agents needed most live in the libraries they install, and part of how I work belongs to no team:
 
 - **each repository:** the team's rules, tools and hooks;
 - **the libraries each one installs:** their docs, rules and tools, at the installed version;
@@ -84,11 +84,11 @@ A session started here doesn't load the agent rules of the repositories below �
 - `cube-ui-kit`: `/home/user/cube-ui-kit`. Harness: `npx -y @harnesspm/cli -C /home/user/cube-ui-kit help`.
 ```
 
-Hand-written hooks stay: harnesspm edits only the entries it wrote. Rules can't collide either — every ID starts with its package's name, like `glaze:rules/colors`. And `sync` doesn't watch the folder: after a new clone, rerun it from a session-start hook, or ask the agent.
+`sync` doesn't watch the folder: after a new clone, rerun it or ask the agent. Hand-written hooks stay, and every rule ID carries its package's name (`glaze:rules/colors`), so nothing collides.
 
 ## Your agents were hand-writing luminance math
 
-Without the libraries' probes, agents improvised — and improvisation shows what an agent does with no tools. They called Tasty, my styling engine, via a `node -e` one-liner (no app config, so the CSS looked right and was wrong), hand-wrote luminance math for contrast checks, or mounted components in throwaway tests just to print markup — the render probe's exact job.
+That `node -e` one-liner wasn't alone. Without the libraries' probes, agents improvised — and improvisation shows what an agent does with no tools. They hand-wrote luminance math for contrast checks, and mounted components in throwaway tests just to print markup — the render probe's exact job.
 
 The punchline: Tasty, Glaze (my color theme generator) and UI Kit already had real tools for all of it. As library code, they never reached the agents. The tools existed. The wiring didn't.
 
@@ -128,7 +128,7 @@ Every correction takes the same road. When an agent gets something wrong, I say 
 
 Two sessions pushing at once is an ordinary git conflict, and the agent resolves it. A wrong lesson doesn't last either: the next agent it misleads corrects it the same way.
 
-Myness also holds notes on how the repositories relate, a handoff skill, and a git-branch key-value store for remembering skills. First 12 days: 40 changes, ~240 KB. Under 8 KB of it is always in context, and it stays that way: always-on text is short lines pointing at rules and skills loaded on demand, work rules load only in work repositories, and `check` prints the always-on size on every change. A lesson that contradicts an old one replaces it. [myness-example](https://github.com/tenphi/myness-example) is a copy to start from ([Add your own harness](https://harnesspm.tenphi.me/guides/add-your-own)).
+Myness also holds notes on how the repositories relate, a handoff skill, and a git-branch key-value store for remembering skills. First 12 days: 40 changes, ~240 KB — under 8 KB of it always in context. It stays small: always-on lines only point at what loads on demand, and `check` prints their size on every change. [myness-example](https://github.com/tenphi/myness-example) is a copy to start from ([Add your own harness](https://harnesspm.tenphi.me/guides/add-your-own)).
 
 ## A person turns it on
 
