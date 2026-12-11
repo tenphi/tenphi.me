@@ -47,7 +47,8 @@ const GROUPS: Group[] = [
   {
     name: 'The repository',
     rows: [
-      { name: 'Docs and rules', cells: [YES, LATE, YES] },
+      { name: 'Rules and docs', cells: [YES, LATE, YES] },
+      { name: 'Skills', cells: [YES, LATE, YES] },
       { name: 'Tools', cells: [YES, LATE, YES] },
       { name: 'Hooks', cells: [YES, NO, YES] },
     ],
@@ -55,7 +56,8 @@ const GROUPS: Group[] = [
   {
     name: 'Its libraries',
     rows: [
-      { name: 'Docs and rules', cells: [NO, NO, YES] },
+      { name: 'Rules and docs', cells: [NO, NO, YES] },
+      { name: 'Skills', cells: [NO, NO, YES] },
       { name: 'Tools', cells: [NO, NO, TRUSTED] },
       { name: 'Hooks', cells: [NO, NO, TRUSTED] },
     ],
@@ -63,7 +65,7 @@ const GROUPS: Group[] = [
 ];
 
 const WORDS: Record<State, string> = {
-  yes: 'from the start',
+  yes: 'known from the first turn',
   late: 'late',
   no: 'never',
 };
@@ -225,7 +227,7 @@ export default function ReachMatrix() {
     <ChartFigure
       title="What reaches the agent"
       description="Job one is the middle column; job two, the bottom half."
-      summary="A session started in one repository gets its docs, rules, tools and hooks, but none of its libraries'. A session started above several repositories gets their docs, rules and tools late and their hooks never. With harnesspm, all of it reaches the agent, the libraries' tools and hooks once trusted."
+      summary="A session started in one repository gets its rules, docs, skills, tools and hooks, but none of its libraries'. A session started above several repositories gets their rules, docs, skills and tools late and their hooks never. With harnesspm, all of it reaches the agent, the libraries' tools and hooks once trusted."
       table={{
         columns: ['What', ...SETUPS],
         rows: GROUPS.flatMap((group) =>
@@ -259,7 +261,7 @@ export default function ReachMatrix() {
         <Legend>
           <Legend.Item>
             <Icon state="yes" size={14} />
-            from the start
+            known from the first turn
           </Legend.Item>
           <Legend.Item>
             <Icon state="late" size={14} />
