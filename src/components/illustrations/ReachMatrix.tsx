@@ -10,8 +10,9 @@ import ChartFigure from '../charts/ChartFigure';
  * started in the folder above several, and either with harnesspm. The
  * article's two jobs read straight off it: the middle column, and the
  * bottom half. Every line is its own grid with the same columns, so they
- * line up without a table; the "Show the data" table is what assistive
- * technology reads. Rendered on the server: no client JavaScript.
+ * line up without a table. The summary says every cell in words, so
+ * assistive technology reads that, and the figure needs no data table.
+ * Rendered on the server: no client JavaScript.
  */
 
 type State = 'yes' | 'late' | 'no';
@@ -63,15 +64,6 @@ const GROUPS: Group[] = [
     ],
   },
 ];
-
-const WORDS: Record<State, string> = {
-  yes: 'known from the first turn',
-  late: 'late',
-  no: 'never',
-};
-
-const describe = (cell: Cell) =>
-  cell.note ? `${WORDS[cell.state]}, ${cell.note}` : WORDS[cell.state];
 
 const Matrix = tasty({
   as: 'div',
@@ -227,16 +219,7 @@ export default function ReachMatrix() {
     <ChartFigure
       title="What reaches the agent"
       description="Job one is the middle column; job two, the bottom half."
-      summary="A session started in one repository gets its rules, docs, skills, tools and hooks, but none of its libraries'. A session started above several repositories gets their rules, docs, skills and tools late and their hooks never. With harnesspm, all of it reaches the agent, the libraries' tools and hooks once trusted."
-      table={{
-        columns: ['What', ...SETUPS],
-        rows: GROUPS.flatMap((group) =>
-          group.rows.map((row) => [
-            `${group.name}: ${row.name.toLowerCase()}`,
-            ...row.cells.map(describe),
-          ]),
-        ),
-      }}
+      summary="A session started in one repository knows its rules, docs, skills, tools and hooks from the first turn, but nothing from its libraries. A session started above several repositories gets their rules, docs, skills and tools only once the agent opens a file there, their hooks never, and still nothing from their libraries. With harnesspm, the agent knows all of it from the first turn: the libraries' tools and hooks once trusted."
     >
       <Matrix aria-hidden="true">
         <Head>

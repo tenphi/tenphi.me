@@ -4,7 +4,8 @@ import { tasty } from '@tenphi/tasty';
 /**
  * The frame every article chart shares: a card with the title and a short
  * description, the chart, and a "Show the data" table, so no number lives
- * only in a picture.
+ * only in a picture. A figure whose summary already says everything it
+ * shows, such as a small matrix of checks, leaves the table out.
  */
 const Figure = tasty({
   as: 'figure',
@@ -71,7 +72,8 @@ interface ChartFigureProps {
   description?: string;
   /** One sentence that says what the chart shows, for screen readers. */
   summary: string;
-  table: ChartTable;
+  /** The data behind the picture. Leave it out when the summary says it all. */
+  table?: ChartTable;
   children: ReactNode;
 }
 
@@ -93,33 +95,39 @@ export default function ChartFigure({
       <Figure.Chart role="img" aria-label={summary}>
         {children}
       </Figure.Chart>
-      <details>
-        <summary>Show the data</summary>
-        <Figure.TableScroll>
-          <Figure.TableFrame>
-            <table>
-              <thead>
-                <tr>
-                  {table.columns.map((column) => (
-                    <th key={column} scope="col">
-                      {column}
-                    </th>
+      {table ? <DataTable table={table} /> : null}
+    </Figure>
+  );
+}
+
+function DataTable({ table }: { table: ChartTable }) {
+  return (
+    <details>
+      <summary>Show the data</summary>
+      <Figure.TableScroll>
+        <Figure.TableFrame>
+          <table>
+            <thead>
+              <tr>
+                {table.columns.map((column) => (
+                  <th key={column} scope="col">
+                    {column}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {table.rows.map((row) => (
+                <tr key={row[0]}>
+                  {row.map((cell, index) => (
+                    <td key={index}>{cell}</td>
                   ))}
                 </tr>
-              </thead>
-              <tbody>
-                {table.rows.map((row) => (
-                  <tr key={row[0]}>
-                    {row.map((cell, index) => (
-                      <td key={index}>{cell}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Figure.TableFrame>
-        </Figure.TableScroll>
-      </details>
-    </Figure>
+              ))}
+            </tbody>
+          </table>
+        </Figure.TableFrame>
+      </Figure.TableScroll>
+    </details>
   );
 }
