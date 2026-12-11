@@ -16,7 +16,7 @@ Mine hid in a Claude Code cloud session with two repositories: Cube, my app, and
 
 That's what makes it nasty: **a check that doesn't run looks exactly like a check that passes.**
 
-Where the hooks did run, the lint hook stopped an agent on a real problem **48 times in three weeks**. Without it, the agent walks past all 48. None of them would have shipped, because our local lint gate catches the same problems. But it catches them late, after the agent has repeated the mistake everywhere it went and has to go back to every spot. Lots of tokens for nothing. When the hook stops it right at the edit, it fixes one line and doesn't make that mistake again in the session.
+Where the hooks did run, the lint hook stopped an agent on a real problem **52 times in three and a half weeks**. Without it, the agent walks past all 52. None of them would have shipped, because our local lint gate catches the same problems. But it catches them late, after the agent has repeated the mistake everywhere it went and has to go back to every spot. Lots of tokens for nothing. When the hook stops it right at the edit, it fixes one line and doesn't make that mistake again in the session.
 
 Still, the hooks weren't the biggest loss. Imagine the smartest person on Earth stranded on an inhabited island. Lots of knowledge, lots of resources around, but no tools and no idea how things work on this island. Every next step means building something from scratch and learning along the way. That's an agent without its harness. Give it tools and a guide to the place, and it gets there faster, and probably does a better job, because tools and guides carry the experience of the people who were there first.
 
@@ -162,60 +162,60 @@ The script runs as you before the agent starts, so it stands in for your `approv
 
 The setup script decides what loads, but not what the agent uses. So harnesspm measures that too: tool runs, docs and rules read, skills loaded, session starts. Telemetry is off by default. A project turns it on in `harnesspm.json` with its own handler, and since that's committed, teammates' sessions report too. Events carry no arguments, file contents or prompts ([Telemetry](https://harnesspm.tenphi.me/guides/telemetry)).
 
-Here are the first three weeks at Cube. The numbers are rounded and incomplete:
+Here's what Cube's telemetry shows from Nov 17, when it started, to Dec 11. The numbers are rounded and incomplete:
 
 <LineChart
   title="Sessions with the harness hooks"
-  description="Share of each week's agent sessions, Nov 17 – Dec 8"
-  summary="Cloud sessions had the harness hooks in 68 to 85 percent of each week's sessions, local sessions in 38 to 60 percent."
+  description="Share of each week's agent sessions, Nov 17 – Dec 11, job runners left out"
+  summary="Cloud sessions had the harness hooks in 69 to 89 percent of each week's sessions, local sessions in 41 to 57 percent."
   categoryName="Week"
   categories={[
     { label: 'Nov 17–22', short: 'Nov 17' },
     { label: 'Nov 23–29', short: 'Nov 23' },
     { label: 'Nov 30–Dec 6', short: 'Nov 30' },
-    { label: 'Dec 7–8', short: 'Dec 7', note: '2 days' },
+    { label: 'Dec 7–11', short: 'Dec 7', note: '5 days' },
   ]}
   series={[
-    { name: 'Cloud', tone: 'accent', values: [85, 68, 85, 82] },
-    { name: 'Local', tone: 'muted', values: [60, 38, 53, 58] },
+    { name: 'Cloud', tone: 'accent', values: [89, 69, 85, 85] },
+    { name: 'Local', tone: 'muted', values: [56, 41, 57, 54] },
   ]}
 />
 
 <MeterList
   title="How tool runs ended"
-  description="Share of runs that exited with code 0, Nov 17 – Dec 8"
-  summary="The Tasty lint hook passed 99 percent of about 6,000 runs, the render probe 88 percent of about 1,700, UI Kit's color tool 72 percent of about 320, and Glaze's color tool 35 percent of about 50."
+  description="Share of runs that exited with code 0, Nov 17 – Dec 11"
+  summary="The Tasty lint hook passed 99 percent of about 6,400 runs, the render probe 88 percent of about 1,800, UI Kit's color tool 75 percent of about 360, and Glaze's color tool 36 percent of about 50."
   unit="runs"
   columns={['Tool', 'Runs', 'Exit code 0', 'The other runs']}
   items={[
     {
       name: 'Tasty lint hook, on every edit',
-      total: '~6,000',
+      total: '~6,400',
       value: 99,
-      note: '48 stopped the agent with a real lint problem',
+      note: '52 stopped the agent with a real lint problem',
     },
-    { name: 'The render probe', total: '~1,700', value: 88 },
+    { name: 'The render probe', total: '~1,800', value: 88 },
     {
       name: "UI Kit's color tool",
-      total: '~320',
-      value: 72,
+      total: '~360',
+      value: 75,
       note: 'every failure in one automated batch',
     },
     {
       name: "Glaze's color tool",
       total: '~50',
-      value: 35,
+      value: 36,
       note: 'every failure a usage error, in one session',
     },
   ]}
 />
 
 - **Local setups drift.** Cloud sessions built by a script had the hooks about 80% of the time, and local ones about half. Hooks exist only if an install wrote them and a person allowed them.
-- **Agents use tools a lot.** They ran the render probe about 1,700 times. The lint hook stopped an agent 48 times.
-- **Hooks work unnoticed.** The lint hook ran about 6,000 times. It stayed quiet on clean edits and spoke up only on a real problem, which is exactly what you want from it.
+- **Agents use tools a lot.** They ran the render probe about 1,800 times. The lint hook stopped an agent 52 times.
+- **Hooks work unnoticed.** The lint hook ran about 6,400 times. It stayed quiet on clean edits and spoke up only on a real problem, which is exactly what you want from it.
 - **Failures come in bursts.** Every failure of UI Kit's color tool came from one batch of 11 automated sessions on a single morning. Outside it, all 161 runs through Dec 11 passed. Every failure of Glaze's came from one session: 34 usage errors before it got the arguments right. So the first call is the one that needs help: `help <tool>` now prints the arguments, and `check` warns about tools that declare none.
 
-Rule entries got into agents' context about 2,400 times, a full rule or docs page about 70 times, and a skill just once. So the one-line entry matters most: write it before the docs page.
+Rule entries got into agents' context about 2,800 times, a full rule or docs page about 90 times, and a skill just once. So the one-line entry matters most: write it before the docs page.
 
 ## Where harnesspm stops
 
