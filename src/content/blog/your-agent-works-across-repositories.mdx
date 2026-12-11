@@ -8,7 +8,7 @@ draft: true
 
 import LineChart from '../../components/charts/LineChart';
 import MeterList from '../../components/charts/MeterList';
-import SessionMap from '../../components/illustrations/SessionMap';
+import ReachMatrix from '../../components/illustrations/ReachMatrix';
 
 There are two kinds of bugs. The loud kind breaks something and complains. The other kind deletes itself from your system, leaves no address, and smiles. I spent the last weeks debugging the second kind.
 
@@ -22,7 +22,9 @@ Hooks were the smaller loss, though. Picture the smartest person on Earth, stran
 
 **Tools and docs are what agents need most.** Tools are the probes they run to check their own work — render a component, print the CSS a style produces, resolve a color token, measure a contrast. Without them, an agent builds its own from scratch: slower, pricier, and sometimes wrong. Ours called Tasty, my styling engine, through a `node -e` one-liner — no app config, so the CSS looked right and was wrong. Docs are the knowledge of the place. Without them, an agent guesses how a library works from familiar patterns — plausible, not real. Or it goes looking: more tool calls, more tokens.
 
-So there are two jobs, and both matter: bring every repository's harness into a session that spans several, and bring each repository the harness of the dependencies you approved.
+So there are two jobs, and both matter: bring every repository's harness into a session that spans several, and bring each repository the harness of the dependencies you approved. The whole problem, and the fix, in one picture:
+
+<ReachMatrix />
 
 ## The smoke detector
 
@@ -48,9 +50,7 @@ In our sessions, the docs and tools arrived late, and the hooks never showed up.
 
 A colleague had the same wound: his runner clones the project into a subfolder, and across 99 sessions its hooks never ran once. Not 99 failures. 99 absences.
 
-Both start the agent in the folder *above* the repositories — that's the cause, not the count. One repo below the start line and the hooks are gone. The whole problem, and the fix, in one picture:
-
-<SessionMap />
+Both start the agent in the folder *above* the repositories — that's the cause, not the count. One repo below the start line and the hooks are gone.
 
 Did I file a bug? No: it's policy, and a sound one. A hook runs code, a permission skips a prompt, and any clone can bring either — an agent shouldn't grant itself that. Other agent CLIs work the same way, as far as I know (I haven't checked). So "support several repositories" alone wouldn't help: something still has to check what runs, measure it, and let a person grant it. That part was on us.
 
