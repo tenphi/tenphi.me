@@ -14,7 +14,8 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,astro}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,astro}\"",
     "hygiene": "pnpm lint && pnpm format:check",
-    "hygiene:fix": "pnpm lint:fix && pnpm format"
+    "hygiene:fix": "pnpm lint:fix && pnpm format",
+    "postinstall": "node -e \"try{require.resolve('@harnesspm/cli/package.json');process.exit(1)}catch{}\" || harnesspm sync"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.6",
@@ -23,8 +24,8 @@
     "@astrojs/sitemap": "^3.7.2",
     "@resvg/resvg-js": "^2.6.2",
     "@tabler/icons-react": "^3.41.1",
-    "@tenphi/glaze": "3.4.0",
-    "@tenphi/tasty": "3.19.3",
+    "@tenphi/glaze": "3.4.1",
+    "@tenphi/tasty": "3.19.5",
     "astro": "^6.4.8",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
@@ -34,7 +35,8 @@
   "devDependencies": {
     "@atproto/api": "^0.20.28",
     "@eslint/js": "^10.0.1",
-    "@tenphi/eslint-plugin-tasty": "^1.21.5",
+    "@harnesspm/cli": "^0.22.1",
+    "@tenphi/eslint-plugin-tasty": "^1.21.6",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "astro-eslint-parser": "3.0.0",

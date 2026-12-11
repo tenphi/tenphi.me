@@ -1,0 +1,112 @@
+{
+  "lockfileVersion": 1,
+  "packages": {
+    "@harnesspm/cli": {
+      "version": "0.22.1",
+      "plugin": "harnesspm",
+      "integrity": "sha512-/4SzgpncmQnzIxvTukHMZEdQL3igxR1vp0DVLnzSZAhTJj+O9xRtcnHpYQpj7ilXDFOuwpx3unvw4q1ajfqxXg=="
+    },
+    "@tenphi/eslint-plugin-tasty": {
+      "version": "1.21.6",
+      "plugin": "tasty-lint",
+      "integrity": "sha512-g13QBFwKOYAW7gYyyeAiRumk7tuYfHCiYdNvFyxWh5inay6gpI/YYRITQnVxidWFRNFQUi8in0o7k43O4XlJQQ=="
+    },
+    "@tenphi/glaze": {
+      "version": "3.4.1",
+      "plugin": "glaze",
+      "integrity": "sha512-fub4V4hbX89HJGyN8MphWn+1Xi3ScQFSLZ8uILTudX5gdAPq8hU5+nvx/ZcEzWsJrqtv5XIST2m9dH+JFnrZgw=="
+    },
+    "@tenphi/tasty": {
+      "version": "3.19.5",
+      "plugin": "tasty",
+      "integrity": "sha512-BODxNjkCIx7bt3dvnBVMxbiPpPXGa43f2dINB2yM9BIt3Mbj1GxGEIZQH0pMa/8n9Lnb2Fc24XYnfwcBFwlyzg=="
+    }
+  },
+  "units": {
+    "glaze:docs": {
+      "kind": "docs",
+      "hash": "7c71bab5e9c0dc38"
+    },
+    "glaze:rules/colors": {
+      "kind": "rules",
+      "hash": "460c82ea53dcdb41"
+    },
+    "glaze:scripts/audit": {
+      "kind": "scripts",
+      "hash": "76c8bd4f3a932cbe"
+    },
+    "glaze:scripts/color": {
+      "kind": "scripts",
+      "hash": "387afa2d7cd05bcc"
+    },
+    "glaze:scripts/contrast": {
+      "kind": "scripts",
+      "hash": "2cf9df61e86babf6"
+    },
+    "glaze:scripts/inspect": {
+      "kind": "scripts",
+      "hash": "3f9e1fa0c1539152"
+    },
+    "glaze:skills/glaze-theme": {
+      "kind": "skills",
+      "hash": "a7ffa57387a8d387"
+    },
+    "harnesspm:docs": {
+      "kind": "docs",
+      "hash": "2ecf35b8bf2fbcc7"
+    },
+    "harnesspm:rules/generated-files": {
+      "kind": "rules",
+      "hash": "fa394ff4cd32a31a"
+    },
+    "harnesspm:rules/harnesspm-config": {
+      "kind": "rules",
+      "hash": "5058c1e2258c9691"
+    },
+    "harnesspm:skills/harnesspm-export": {
+      "kind": "skills",
+      "hash": "406fe93423c78307"
+    },
+    "harnesspm:skills/harnesspm-import": {
+      "kind": "skills",
+      "hash": "b48ac7ea0f4cd678"
+    },
+    "harnesspm:skills/harnesspm-improve": {
+      "kind": "skills",
+      "hash": "98486efa55e31576"
+    },
+    "tasty-lint:docs": {
+      "kind": "docs",
+      "hash": "cc09e9ac1ff03bf2"
+    },
+    "tasty-lint:hooks/check-edit": {
+      "kind": "hooks",
+      "hash": "60de055481a08446"
+    },
+    "tasty-lint:rules/usage": {
+      "kind": "rules",
+      "hash": "74d4c6d5762f97bd"
+    },
+    "tasty-lint:scripts/check": {
+      "kind": "scripts",
+      "hash": "b920fa99d648a3a3"
+    },
+    "tasty-lint:scripts/check-edit": {
+      "kind": "scripts",
+      "hash": "b57e2ea2c8aa98ef"
+    },
+    "tasty:docs": {
+      "kind": "docs",
+      "hash": "3f6a3375656924a3"
+    },
+    "tasty:rules/usage": {
+      "kind": "rules",
+      "hash": "6cc58f499ad91e2e"
+    },
+    "tasty:scripts/styles": {
+      "kind": "scripts",
+      "hash": "18461d8bcdc568a1"
+    }
+  },
+  "patches": {}
+}
