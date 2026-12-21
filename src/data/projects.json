@@ -5,7 +5,7 @@
     "href": "https://tasty.style",
     "description": "CSS-in-JS styling engine for React with a declarative, state-aware DSL, design token integration, and SSR support.",
     "tags": ["React", "TypeScript", "CSS-in-JS", "Framework"],
-    "icon": "/projects/tasty.png",
+    "icon": "tasty",
     "section": "Tasty Ecosystem",
     "featured": true
   },
@@ -15,7 +15,7 @@
     "href": "https://github.com/tenphi/glaze",
     "description": "Predictable OKHST color theme generator with WCAG contrast solving. Zero dependencies. Generates light, dark, and high-contrast schemes.",
     "tags": ["OKHST", "WCAG", "Color"],
-    "icon": "/projects/glaze.png",
+    "icon": "/projects/glaze.svg",
     "section": "Tasty Ecosystem",
     "featured": true
   },
@@ -105,7 +105,7 @@
     "href": "https://cookbook.tenphi.me",
     "description": "Turns repository Markdown or the docs shipped in an npm package into a static documentation site — Astro and Starlight with a Tasty/Glaze theme and strict content validation.",
     "tags": ["Astro", "Starlight", "Tasty", "Glaze"],
-    "icon": "book",
+    "icon": "cookbook",
     "section": "Developer Tools",
     "featured": false
   },

@@ -1,12 +1,13 @@
 import { tasty } from '@tenphi/tasty';
 import {
   IconAccessible,
-  IconBook,
   IconBrain,
   IconBrandGithub,
   IconPalette,
 } from '@tabler/icons-react';
+import CookbookLogo from './CookbookLogo';
 import HarnesspmLogo from './HarnesspmLogo';
+import TastyLogo from './TastyLogo';
 import Tag from './ui/Tag';
 
 const Card = tasty({
@@ -131,11 +132,12 @@ const Card = tasty({
 
 const icons = {
   accessible: IconAccessible,
-  book: IconBook,
   brain: IconBrain,
+  cookbook: CookbookLogo,
   github: IconBrandGithub,
   harnesspm: HarnesspmLogo,
   palette: IconPalette,
+  tasty: TastyLogo,
 };
 
 export interface ThemedProjectIcon {

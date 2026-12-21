@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Glaze</title>
+  <defs>
+    <path id="glaze" fill-rule="evenodd" d="M6 57C6 27 34 8 65 8S122 28 122 58C122 70 115 69 113 77C111 88 100 88 100 77C94 78 99 97 90 98C80 99 87 85 77 88C69 92 61 85 59 95C57 112 44 111 45 97C46 87 44 84 39 83C35 83 36 90 30 88C23 86 28 80 20 76C11 73 6 67 6 57ZM44 54C44 64 54 71 64 71C75 71 84 64 84 54C84 44 75 37 64 37C53 37 44 44 44 54Z"/>
+    <clipPath id="icing"><use href="#glaze" clip-rule="evenodd"/></clipPath>
+  </defs>
+  <g stroke="#211d28" stroke-width="6.5" stroke-linejoin="round" transform="rotate(-18 64 64)">
+    <path fill="#ffad47" fill-rule="evenodd" d="M6 57C6 26 36 12 64 12C96 12 122 29 122 57V69C122 98 99 116 64 116C31 116 6 96 6 68ZM44 57C47 44 80 43 84 57C79 77 50 77 44 57Z"/>
+    <g clip-path="url(#icing)" stroke="none">
+      <path d="M0 0H128V112H0Z" fill="#ff5281"/>
+      <path d="M81 0Q91 32 64 54L128 64V0Z" fill="#ffca30"/>
+      <path d="M128 44Q98 62 77 54L63 63L82 110H128Z" fill="#24d8b8"/>
+      <path d="M63 60Q86 77 83 122H14L32 51Z" fill="#5583ff"/>
+      <path d="M16 21Q30 42 48 44Q50 69 22 92H0V21Z" fill="#b167ff"/>
+    </g>
+    <use href="#glaze" fill="none"/>
+    <path d="M31 33Q38 25 51 22M62 21H63M98 39L102 45M23 56L27 61" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/>
+  </g>
+</svg>
