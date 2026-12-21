@@ -50,7 +50,7 @@ const Chart = tasty({
       '': '30x auto',
       '@mobile': '24x auto',
     },
-    rowGap: '1x',
+    gap: '1x 0',
 
     YAxis: {
       position: 'relative',
