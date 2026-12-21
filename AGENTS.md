@@ -136,6 +136,8 @@ src/
     PostList.tsx          Blog post list wrapper
     ProjectCard.tsx       Portfolio project card
     HarnesspmLogo.tsx     harnesspm logo, inline so it follows the accent color
+    TastyLogo.tsx         Tasty logo, inline: accent frosting, text-colored cup
+    CookbookLogo.tsx      Cookbook logo, inline: text outline, accent-tinted cover
     ArticleContent.tsx    Markdown article content styles
     ThemeSwitcher.tsx     Light/dark theme toggle (inline script for persistence)
     EngagementBar.tsx     Build-time Bluesky like/repost/reply counts + follow
