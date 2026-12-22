@@ -1,25 +1,13 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Container from '../../components/ui/Container';
-import Stack from '../../components/ui/Stack';
-import PostCard from '../../components/PostCard';
 import PostList from '../../components/PostList';
-import { tasty } from '@tenphi/tasty';
-import readingTime from 'reading-time';
+import Link from '../../components/ui/Link';
+import Page from '../../components/ui/Page';
+import PageIntro from '../../components/ui/PageIntro';
+import { isoDate } from '../../lib/format-date';
+import { getPublishedPosts } from '../../lib/posts';
 
-const Heading = tasty({
-  as: 'h1',
-  styles: {
-    preset: 'h1',
-    color: '#text-soft',
-    margin: '0',
-  },
-});
-
-const posts = (await getCollection('blog'))
-  .filter((post) => !post.data.draft)
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const posts = await getPublishedPosts();
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -37,7 +25,7 @@ const jsonLd = {
     '@type': 'BlogPosting',
     headline: post.data.title,
     description: post.data.description,
-    datePublished: post.data.date.toISOString().split('T')[0],
+    datePublished: isoDate(post.data.date),
     url: `https://tenphi.me/blog/${post.id}/`,
   })),
 };
@@ -48,23 +36,13 @@ const jsonLd = {
   description="Blog posts by Andrey Yamanov about frontend engineering, design systems, and developer tools."
   jsonLd={jsonLd}
 >
-  <Container>
-    <Stack gap="5x" padding="4x 0 8x">
-      <Heading>Blog</Heading>
-      <PostList>
-        {
-          posts.map((post) => (
-            <PostCard
-              title={post.data.title}
-              date={post.data.date}
-              description={post.data.description}
-              slug={post.id}
-              readTime={readingTime(post.body ?? '').text}
-              tags={post.data.tags}
-            />
-          ))
-        }
-      </PostList>
-    </Stack>
-  </Container>
+  <Page>
+    <PageIntro title="Blog">
+      Notes on design systems, CSS and coding agents. Follow along with <Link
+        href="/rss.xml"
+        data-astro-reload>RSS</Link
+      >.
+    </PageIntro>
+    <PostList posts={posts} />
+  </Page>
 </BaseLayout>

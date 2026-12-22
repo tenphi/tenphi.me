@@ -11,7 +11,7 @@ const func = 'var(--syntax-function-color)';
 const value = 'var(--syntax-value-color)';
 const operator = 'var(--syntax-operator-color)';
 const fg = 'var(--syntax-text-color)';
-const bg = 'var(--syntax-bg-color)';
+const bg = 'var(--card-color)';
 
 export const tastyCodeTheme: ThemeRegistration = {
   name: 'tasty-code',

@@ -1,18 +1,19 @@
 ---
 import { getCollection, render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Container from '../../components/ui/Container';
-import Stack from '../../components/ui/Stack';
-import Link from '../../components/ui/Link';
-import ArticleContent from '../../components/ArticleContent';
-import Tag from '../../components/ui/Tag';
-import EngagementBar from '../../components/EngagementBar';
-import BlueskyComments from '../../components/BlueskyComments';
 import { tasty } from '@tenphi/tasty';
 import readingTime from 'reading-time';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleContent from '../../components/ArticleContent';
+import BlueskyComments from '../../components/BlueskyComments';
+import EngagementBar from '../../components/EngagementBar';
+import { TocAside, TocInline } from '../../components/TableOfContents';
+import Link from '../../components/ui/Link';
+import Page from '../../components/ui/Page';
+import Tags from '../../components/ui/Tags';
+import atprotoRecords from '../../config/atproto-records.json';
 import { site } from '../../config/site';
 import { getPostThread, getProfile } from '../../lib/bluesky';
-import atprotoRecords from '../../config/atproto-records.json';
+import { formatDate, isoDate } from '../../lib/format-date';
 
 interface DocumentRecord {
   rkey: string;
@@ -35,7 +36,9 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const sections = headings.filter(({ depth }) => depth === 2);
+const date = isoDate(post.data.date);
 const { text: readTime } = readingTime(post.body ?? '');
 
 const documentRecord = records.documents[post.id];
@@ -43,67 +46,67 @@ const bskyPostUri = documentRecord?.bskyPost?.uri;
 const thread = bskyPostUri ? await getPostThread(bskyPostUri) : null;
 const profile = thread ? await getProfile() : null;
 
-const Heading = tasty({
-  as: 'h1',
-  styles: {
-    preset: 'h1',
-    color: '#text',
-    margin: '0',
-    viewTransitionName: `title-${post.id}`,
-  },
-});
-
-const MetaBar = tasty({
-  as: 'div',
-  styles: {
-    display: 'flex',
-    flow: 'row',
-    gap: '2x',
-    alignItems: 'center',
-    preset: 'overline',
-    color: '#text-soft',
-    viewTransitionName: `meta-${post.id}`,
-  },
-});
-
-const TagsBar = tasty({
-  as: 'div',
-  styles: {
-    display: 'flex',
-    flow: 'row wrap',
-    gap: '1x',
-    viewTransitionName: `tags-${post.id}`,
-  },
-});
-
 const Article = tasty({
   as: 'article',
   styles: {
-    display: 'flex',
-    flow: 'column',
-    gap: '2x',
+    display: 'grid',
+    gridColumns: {
+      '': 'minmax(0, $prose-width) minmax(0, 30x)',
+      '@mobile | @tablet': 'minmax(0, $prose-width)',
+    },
+    justifyContent: 'space-between',
+    alignItems: 'start',
+    gap: {
+      '': '7x 4x',
+      '@mobile | @tablet': '4x',
+    },
+
+    // Scoped to the article's own parts: the comments have titles too.
+    Head: {
+      $: '>',
+      gridColumn: '1 / -1',
+      display: 'flex',
+      flow: 'column',
+      gap: '2.5x',
+      width: 'max 108x',
+    },
+    Meta: {
+      $: '> Head >',
+      viewTransitionName: '$meta-transition',
+      display: 'flex',
+      flow: 'row wrap',
+      gap: '0 2x',
+      preset: 't2',
+      color: '#text-soft',
+    },
+    Title: {
+      $: '> Head >',
+      viewTransitionName: '$title-transition',
+      preset: 'h1',
+      color: '#text',
+    },
+    After: {
+      gridColumn: 1,
+      display: 'flex',
+      flow: 'column',
+      gap: '4x',
+    },
+    Nav: {
+      display: 'flex',
+      flow: 'row wrap',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: '0 3x',
+    },
+  },
+  elements: {
+    Head: 'header',
+    Meta: 'p',
+    Title: 'h1',
+    After: 'footer',
+    Nav: 'div',
   },
 });
-
-const PostFooter = tasty({
-  as: 'div',
-  styles: {
-    display: 'flex',
-    flow: 'row wrap',
-    justify: 'space-between',
-    alignItems: 'center',
-    gap: '2x',
-    padding: '6x 0 0',
-  },
-});
-
-function formatDate(date: Date): string {
-  return date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-}
 
 const postUrl = `https://tenphi.me/blog/${post.id}/`;
 const jsonLd = {
@@ -111,8 +114,8 @@ const jsonLd = {
   '@type': 'BlogPosting',
   headline: post.data.title,
   description: post.data.description,
-  datePublished: post.data.date.toISOString().split('T')[0],
-  dateModified: post.data.date.toISOString().split('T')[0],
+  datePublished: date,
+  dateModified: date,
   url: postUrl,
   mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
   image: `https://tenphi.me/og/blog/${post.id}.png`,
@@ -134,67 +137,72 @@ const jsonLd = {
   description={post.data.description}
   ogType="article"
   ogImage={`/og/blog/${post.id}.png`}
-  publishedTime={post.data.date.toISOString().split('T')[0]}
+  publishedTime={date}
   jsonLd={jsonLd}
   documentAtUri={documentRecord?.atUri}
   noindex={post.data.draft}
 >
-  <Container>
-    <Stack gap="0" padding="4x 0 8x">
-      <Article>
-        <MetaBar>
-          <time datetime={post.data.date.toISOString().split('T')[0]}>
-            {formatDate(post.data.date)}
-          </time>
-          <span>&middot;</span>
+  <Page>
+    <Article
+      tokens={{
+        '$meta-transition': `meta-${post.id}`,
+        '$title-transition': `title-${post.id}`,
+      }}
+    >
+      <Article.Head>
+        <Article.Meta>
+          <time datetime={date}>{formatDate(post.data.date)}</time>
           <span>{readTime}</span>
-        </MetaBar>
-        <Heading>{post.data.title}</Heading>
+        </Article.Meta>
+        <Article.Title>
+          {post.data.title}
+        </Article.Title>
+        <Tags tags={post.data.tags} />
+      </Article.Head>
+      {sections.length > 2 && <TocInline headings={sections} />}
+      <ArticleContent>
+        <Content />
+      </ArticleContent>
+      {sections.length > 2 && <TocAside headings={sections} />}
+      <Article.After>
         {
-          post.data.tags?.length > 0 && (
-            <TagsBar>
-              {post.data.tags.map((tag: string) => (
-                <Tag>{tag}</Tag>
-              ))}
-            </TagsBar>
+          thread && (
+            <>
+              <EngagementBar
+                postUrl={thread.postUrl}
+                likeCount={thread.likeCount}
+                repostCount={thread.repostCount}
+                replyCount={thread.replyCount}
+                followersCount={profile?.followersCount ?? null}
+                profileUrl={site.bluesky.profileUrl}
+              />
+              <BlueskyComments
+                replies={thread.replies}
+                postUrl={thread.postUrl}
+              />
+            </>
           )
         }
-        <ArticleContent>
-          <Content />
-        </ArticleContent>
-      </Article>
-      {
-        thread ? (
-          <Stack gap="4x" padding="6x 0 0">
-            <EngagementBar
-              postUrl={thread.postUrl}
-              likeCount={thread.likeCount}
-              repostCount={thread.repostCount}
-              replyCount={thread.replyCount}
-              followersCount={profile?.followersCount ?? null}
-              profileUrl={site.bluesky.profileUrl}
-            />
-            <BlueskyComments
-              replies={thread.replies}
-              postUrl={thread.postUrl}
-            />
-          </Stack>
-        ) : null
-      }
-      <PostFooter>
-        <Link href="/blog">&larr; Back to blog</Link>
-        {
-          !thread && (
-            <Link
-              href={site.bluesky.profileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Reply on Bluesky &rarr;
-            </Link>
-          )
-        }
-      </PostFooter>
-    </Stack>
-  </Container>
+        <Article.Nav>
+          <Link variant="action" href="/blog">All posts</Link>
+          {
+            !thread && (
+              <Link
+                variant="action"
+                href={site.bluesky.profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Reply on Bluesky
+              </Link>
+            )
+          }
+        </Article.Nav>
+      </Article.After>
+    </Article>
+  </Page>
 </BaseLayout>
+
+<script>
+  import '../../scripts/disclosure';
+</script>

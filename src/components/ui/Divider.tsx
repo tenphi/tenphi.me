@@ -4,7 +4,7 @@ const Divider = tasty({
   as: 'hr',
   styles: {
     border: 'none',
-    height: '1px',
+    height: '1bw',
     fill: '#border',
     margin: '3x 0',
   },

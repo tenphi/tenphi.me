@@ -1,0 +1,276 @@
+---
+import { getImage } from 'astro:assets';
+import { tasty, type Styles } from '@tenphi/tasty';
+import { IconChevronLeft, IconChevronRight, IconX } from '@tabler/icons-react';
+import { photoRows } from '../data/photos';
+
+const THUMB_WIDTHS = [360, 640, 960, 1280];
+
+// Rows of photos on a wide screen, two columns on a phone.
+const Gallery = tasty({
+  as: 'div',
+  styles: {
+    display: {
+      '': 'flex',
+      '@mobile': 'block',
+    },
+    flow: 'column',
+    gap: {
+      '': '2.5x',
+      '@mobile': '0 1.5x',
+    },
+    columns: {
+      '': 'auto',
+      '@mobile': '2',
+    },
+
+    Row: {
+      display: {
+        '': 'flex',
+        '@mobile': 'contents',
+      },
+      gap: {
+        '': '2.5x',
+        '@mobile': '1.5x',
+      },
+    },
+    // A photo's share of its row is its aspect ratio, so every photo in the
+    // row comes out equally tall.
+    Photo: {
+      display: 'block',
+      position: 'relative',
+      flexGrow: '$ratio',
+      flexBasis: '0',
+      width: 'min 0',
+      margin: {
+        '': '0',
+        '@mobile': '1.5x bottom',
+      },
+      radius: '2x',
+      overflow: 'hidden',
+      fill: '#accent-tint-surface',
+      breakInside: 'avoid',
+      // The first photo runs across both of a phone's columns.
+      columnSpan: {
+        '': 'none',
+        '@own(lead) & @mobile': 'all',
+      },
+      cursor: 'zoom-in',
+      outline: {
+        '': 'none',
+        '@own(:focus-visible)': '2bw solid #focus / 2bw',
+      },
+    },
+    Image: {
+      display: 'block',
+      width: '100%',
+      height: 'auto',
+      aspectRatio: '$ratio',
+      objectFit: 'cover',
+      '$scale-transition': '.4s',
+      transition: 'scale',
+      scale: {
+        '': '1',
+        ':is(a:hover > *)': '1.03',
+        '@media(prefers-reduced-motion: reduce)': '1',
+      },
+    },
+  },
+  elements: { Row: 'div', Photo: 'a', Image: 'img' },
+});
+
+const VIEWER_BUTTON: Styles = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '5.5x',
+  height: '5.5x',
+  padding: 0,
+  border: 'none',
+  radius: 'round',
+  color: '#scrim-text',
+  fill: {
+    '': '#scrim-text.12',
+    '@own(:hover)': '#scrim-text.24',
+  },
+  outline: {
+    '': 'none',
+    '@own(:focus-visible)': '2bw solid #scrim-text / 2bw',
+  },
+  cursor: 'pointer',
+  transition: 'fill',
+};
+
+// UniAria's Dialog: one photo at a time over a dark backdrop. The script fills
+// it from the link that opened it.
+const Viewer = tasty({
+  as: 'dialog',
+  styles: {
+    display: 'grid',
+    hide: {
+      '': true,
+      '[open]': false,
+    },
+    gridRows: 'auto minmax(0, 1fr) auto',
+    width: 'initial 100dvw 100dvw',
+    height: 'initial 100dvh 100dvh',
+    margin: 0,
+    padding: '2x',
+    gap: '1.5x',
+    border: 'none',
+    fill: '#scrim',
+    color: '#scrim-text',
+    outline: 'none',
+    opacity: {
+      '': '1',
+      'entering | exiting': '0',
+    },
+    transition: 'opacity',
+
+    Backdrop: { $: '&::backdrop', fill: '#clear' },
+    Bar: {
+      display: 'flex',
+      flow: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: '2x',
+    },
+    Title: { preset: 'h3' },
+    Count: { preset: 'nav', fontVariantNumeric: 'tabular-nums' },
+    Stage: {
+      display: 'grid',
+      // The photo's maximum size needs a track with a size of its own.
+      gridColumns: 'minmax(0, 1fr)',
+      gridRows: 'minmax(0, 1fr)',
+      placeItems: 'center',
+      height: 'min 0',
+    },
+    Picture: {
+      display: 'block',
+      width: 'max 100%',
+      height: 'max 100%',
+      objectFit: 'contain',
+      radius: '1x',
+    },
+    Close: VIEWER_BUTTON,
+    Step: VIEWER_BUTTON,
+    Steps: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '1.5x',
+      margin: '0 auto',
+    },
+  },
+  elements: {
+    Bar: 'div',
+    Title: 'h2',
+    Count: 'span',
+    Stage: 'div',
+    Picture: 'img',
+    Close: 'button',
+    Step: 'button',
+    Steps: 'div',
+  },
+});
+
+/** The photo's width on the page: its share of the row, or half of a phone. */
+function getSizes(ratio: number, rowRatio: number, isLead: boolean) {
+  const share = ratio / rowRatio;
+  return [
+    `(width < 640px) ${isLead ? 100 : 50}vw`,
+    `(width < 1088px) ${Math.round(share * 100)}vw`,
+    `${Math.round(share * 1040)}px`,
+  ].join(', ');
+}
+
+const rows = await Promise.all(
+  photoRows.map((row) =>
+    Promise.all(
+      row.map(async ({ id, title, alt, image }) => {
+        const full = await getImage({
+          src: image,
+          format: 'webp',
+          quality: 88,
+        });
+        // Read from the result: reading the source's own size makes Astro
+        // publish the source file too.
+        const width = Number(full.attributes.width);
+        const height = Number(full.attributes.height);
+        const thumb = await getImage({
+          src: image,
+          format: 'webp',
+          quality: 78,
+          widths: THUMB_WIDTHS.filter((item) => item <= width),
+        });
+        return { id, title, alt, thumb, full, width, height };
+      }),
+    ),
+  ),
+);
+---
+
+<Gallery>
+  {
+    rows.map((row, rowIndex) => {
+      const rowRatio = row.reduce(
+        (sum, { width, height }) => sum + width / height,
+        0,
+      );
+      return (
+        <Gallery.Row>
+          {row.map(({ title, alt, thumb, full, width, height }, index) => {
+            const ratio = width / height;
+            const isLead = rowIndex === 0 && index === 0;
+            return (
+              <Gallery.Photo
+                href={full.src}
+                data-photo={title}
+                data-astro-reload
+                mods={{ lead: isLead }}
+                tokens={{ $ratio: ratio.toFixed(4) }}
+              >
+                <Gallery.Image
+                  src={thumb.src}
+                  srcSet={thumb.srcSet.attribute}
+                  sizes={getSizes(ratio, rowRatio, isLead)}
+                  width={width}
+                  height={height}
+                  alt={alt}
+                  loading={rowIndex === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+              </Gallery.Photo>
+            );
+          })}
+        </Gallery.Row>
+      );
+    })
+  }
+</Gallery>
+
+<tp-dialog data-photo-viewer>
+  <Viewer data-uni="dialog">
+    <Viewer.Bar>
+      <Viewer.Title />
+      <Viewer.Close type="button" aria-label="Close">
+        <IconX size={22} aria-hidden="true" />
+      </Viewer.Close>
+    </Viewer.Bar>
+    <Viewer.Stage>
+      <Viewer.Picture alt="" />
+    </Viewer.Stage>
+    <Viewer.Steps>
+      <Viewer.Step type="button" data-step="-1" aria-label="Previous photo">
+        <IconChevronLeft size={22} aria-hidden="true" />
+      </Viewer.Step>
+      <Viewer.Count aria-live="polite" />
+      <Viewer.Step type="button" data-step="1" aria-label="Next photo">
+        <IconChevronRight size={22} aria-hidden="true" />
+      </Viewer.Step>
+    </Viewer.Steps>
+  </Viewer>
+</tp-dialog>
+
+<script>
+  import '../scripts/photo-viewer';
+</script>

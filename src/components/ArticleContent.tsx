@@ -6,16 +6,23 @@ const ArticleContent = tasty({
     display: 'flex',
     flow: 'column',
     preset: 'prose',
-    width: 'initial 100% $prose-width',
+    width: 'min 0',
+
+    // The opening paragraph.
+    Lead: {
+      // eslint-disable-next-line tasty/no-state-in-selector -- Only the article's own first paragraph: `@own()` on every `p` would also match one in a list item or a preview.
+      $: '> p:first-child',
+      preset: 'lead',
+    },
 
     H2: {
       $: 'h2',
       preset: 'h2',
       color: '#text',
       margin: {
-        '': '5x 0 2x',
-        '@own(:first-child)': '0 0 2x',
-        '@own(:last-child)': '5x 0 0',
+        '': '7x 0 2.5x',
+        '@own(:first-child)': '0 0 2.5x',
+        '@own(:last-child)': '7x 0 0',
       },
     },
     H3: {
@@ -37,6 +44,7 @@ const ArticleContent = tasty({
     },
     A: {
       $: 'a',
+      preset: 'inherit / strong',
       color: '#accent-text',
       textDecoration: {
         '': 'none',
@@ -77,7 +85,7 @@ const ArticleContent = tasty({
     Hr: {
       $: 'hr',
       border: 'none',
-      height: '1px',
+      height: '1bw',
       fill: '#border',
       margin: {
         '': '3x 0',
@@ -86,13 +94,20 @@ const ArticleContent = tasty({
       },
     },
 
-    Screenshot: {
-      $: 'img:not([src$=".svg"])',
+    // A screenshot gets a frame. A drawing (SVG) stands on its own.
+    Image: {
+      $: 'img',
       width: 'max 100%',
       height: 'auto',
       margin: '0 auto',
-      border: true,
-      radius: true,
+      border: {
+        '': true,
+        '@own([src$=".svg"])': 'none',
+      },
+      radius: {
+        '': '2x',
+        '@own([src$=".svg"])': '0',
+      },
     },
     Details: {
       $: 'details',
@@ -131,29 +146,32 @@ const ArticleContent = tasty({
       height: '.4em',
       border: '2bw solid #accent-text top right',
       transform: 'rotate(45deg)',
-      transition: 'translate .2s',
+      transition: 'translate',
       flexShrink: '0',
     },
     SummaryChevronOpen: {
+      // eslint-disable-next-line tasty/no-state-in-selector -- The chevron is a pseudo-element, so `@own()` can't read its details' `open`.
       $: 'details[open] > summary::before',
       transform: 'rotate(135deg)',
     },
     Code: {
       $: 'p > code, li > code',
       preset: 'code',
-      fill: '#surface',
-      padding: '0.15em 0.4em',
-      border: true,
-      radius: true,
+      // eslint-disable-next-line tasty/prefer-shorthand-property -- Follows the text around it: the lead's code is larger.
+      fontSize: '.88em',
+      fill: '#accent-tint-surface',
+      padding: '.15em .4em',
+      radius: '.75x',
     },
     Pre: {
       $: 'pre',
-      fill: '#syntax-bg',
+      fill: '#card',
       color: '#syntax-text',
-      padding: '1x 2x',
-      radius: '1cr',
+      padding: '2x 2.5x',
+      radius: '2x',
       overflow: 'auto',
       preset: 'code',
+      lineHeight: '1.65',
       border: true,
       scrollbar: 'thin',
       margin: {

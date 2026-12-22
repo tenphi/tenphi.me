@@ -4,32 +4,69 @@ import { GLASS_RECIPES, GLASS_TOKENS } from './glass';
 import { colorTokens } from './theme';
 
 const typographyTokens = generateTypographyTokens({
+  // The page title of the home, hobbies, projects and blog pages.
+  display: {
+    fontSize: 'clamp(40px, 4.8vw, 60px)',
+    lineHeight: '1.04',
+    letterSpacing: '-0.035em',
+    fontWeight: '650',
+    boldFontWeight: '650',
+  },
+  // A post's title: longer, so a step smaller.
   h1: {
-    fontSize: {
-      '': '36px',
-      '@mobile': '32px',
-    },
-    lineHeight: '1.15',
-    letterSpacing: '-0.015em',
-    fontWeight: '700',
-    boldFontWeight: '700',
+    fontSize: 'clamp(34px, 4.7vw, 60px)',
+    lineHeight: '1.06',
+    letterSpacing: '-0.035em',
+    fontWeight: '650',
+    boldFontWeight: '650',
   },
   h2: {
-    fontSize: '26px',
-    lineHeight: '1.25',
-    letterSpacing: '-0.005em',
-    fontWeight: '700',
-    boldFontWeight: '700',
+    fontSize: {
+      '': '34px',
+      '@mobile': '28px',
+    },
+    lineHeight: '1.15',
+    letterSpacing: '-0.025em',
+    fontWeight: '650',
+    boldFontWeight: '650',
   },
   h3: {
-    fontSize: '21px',
-    lineHeight: '1.35',
-    letterSpacing: '0',
-    fontWeight: '700',
-    boldFontWeight: '700',
+    fontSize: {
+      '': '23px',
+      '@mobile': '21px',
+    },
+    lineHeight: '1.3',
+    letterSpacing: '-0.015em',
+    fontWeight: '650',
+    boldFontWeight: '650',
+  },
+  // A piece of music's title, in its card.
+  piece: {
+    fontSize: {
+      '': '44px',
+      '@mobile': '34px',
+    },
+    lineHeight: '1.05',
+    letterSpacing: '-0.03em',
+    fontWeight: '650',
+    boldFontWeight: '650',
+  },
+  // The first paragraph of a post.
+  lead: {
+    fontSize: {
+      '': '23px',
+      '@mobile': '20px',
+    },
+    lineHeight: '1.5',
+    letterSpacing: '-0.01em',
+    fontWeight: '420',
+    boldFontWeight: '600',
   },
   t1: {
-    fontSize: '18px',
+    fontSize: {
+      '': '19px',
+      '@mobile': '18px',
+    },
     lineHeight: '1.6',
     fontWeight: '420',
     boldFontWeight: '600',
@@ -41,13 +78,16 @@ const typographyTokens = generateTypographyTokens({
     boldFontWeight: '600',
   },
   prose: {
-    fontSize: '17px',
+    fontSize: {
+      '': '18px',
+      '@mobile': '17px',
+    },
     lineHeight: '1.7',
     fontWeight: '420',
     boldFontWeight: '600',
   },
   t3: {
-    fontSize: '13px',
+    fontSize: '14px',
     lineHeight: '1.5',
     fontWeight: '420',
     boldFontWeight: '600',
@@ -65,19 +105,32 @@ const typographyTokens = generateTypographyTokens({
     boldFontWeight: '600',
     fontFamily: '"Source Code Pro", ui-monospace, monospace',
   },
-  label: {
-    fontSize: '13px',
-    lineHeight: '1.4',
-    fontWeight: '600',
-    boldFontWeight: '700',
-  },
-  overline: {
+  'code-small': {
     fontSize: '12px',
+    lineHeight: '1.6',
+    fontWeight: '500',
+    boldFontWeight: '600',
+    fontFamily: '"Source Code Pro", ui-monospace, monospace',
+  },
+  'code-block': {
+    fontSize: '15px',
+    lineHeight: '1.65',
+    fontWeight: '500',
+    boldFontWeight: '600',
+    fontFamily: '"Source Code Pro", ui-monospace, monospace',
+  },
+  'code-large': {
+    fontSize: '17px',
+    lineHeight: '1.5',
+    fontWeight: '500',
+    boldFontWeight: '600',
+    fontFamily: '"Source Code Pro", ui-monospace, monospace',
+  },
+  label: {
+    fontSize: '14px',
     lineHeight: '1.4',
     fontWeight: '600',
     boldFontWeight: '700',
-    letterSpacing: '0.06em',
-    textTransform: 'uppercase',
   },
 });
 
@@ -92,22 +145,21 @@ configure({
       '@root(:has(input[name="highContrast"][value="on"]:checked)) | (@media(prefers-contrast: more) & @root(:has(input[name="highContrast"][value="system"]:checked)))',
   },
   units: {
-    // Matches the project icon tile (1r + 1x), so cards share its rounding.
+    // The radius of small cards: code blocks, charts, the popover.
     cr: '14px',
   },
   tokens: {
     $gap: '8px',
     $radius: '6px',
+    $transition: '.15s',
     '$card-radius': '1cr',
-    // A card holding a 1cr tile in its corner (the project card's icon):
-    // the tile's radius plus the card's padding, so the card's corners curve
-    // around the tile's.
+    // Page-level cards: projects, the hue slider, music.
     '$large-card-radius': {
-      '': '(1cr + 2x)',
-      '@mobile': '(1cr + 1.5x)',
+      '': '2cr',
+      '@mobile': '(1cr + 1x)',
     },
-    '$max-width': '760px',
-    '$prose-width': '720px',
+    '$max-width': '1040px',
+    '$prose-width': '680px',
     '$font-sans': '"Onest", system-ui, -apple-system, sans-serif',
     '$font-mono': '"Source Code Pro", ui-monospace, monospace',
     '$default-font-size': '16px',
@@ -116,6 +168,16 @@ configure({
     ...typographyTokens,
     ...colorTokens,
     ...GLASS_TOKENS,
+    // The page and what lies on it. The two surfaces trade places in dark: a
+    // card is lighter than the page in both schemes, so it reads as raised.
+    '#page': {
+      '': '#surface-2',
+      '@dark': '#surface',
+    },
+    '#card': {
+      '': '#surface',
+      '@dark': '#surface-2',
+    },
     '#scrollbar-thumb': '#border',
     '#scrollbar-track': '#border.4',
   },
@@ -124,18 +186,15 @@ configure({
     body: {
       display: 'flex',
       flow: 'column',
-      fill: '#surface-2',
+      fill: '#page',
       color: '#text',
       preset: 't2',
-      margin: 0,
-      padding: '2x',
       height: 'min 100dvh',
     },
     code: {
       preset: 'code',
     },
     a: {
-      fontWeight: '600',
       radius: '1r',
       outline: {
         '': 'none',

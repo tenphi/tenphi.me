@@ -1,58 +1,30 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Container from '../components/ui/Container';
-import Stack from '../components/ui/Stack';
-import ProjectCard from '../components/ProjectCard';
-import projects from '../data/projects.json';
 import { tasty } from '@tenphi/tasty';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard, { type Project } from '../components/ProjectCard';
+import Page from '../components/ui/Page';
+import PageIntro from '../components/ui/PageIntro';
+import Section from '../components/ui/Section';
+import projects from '../data/projects.json';
 
-const sectionNames = [
-  'Personal',
-  ...new Set(
-    projects
-      .map((project) => project.section)
-      .filter((section) => section !== 'Personal'),
-  ),
-];
-
-const Heading = tasty({
-  as: 'h1',
-  styles: {
-    preset: 'h1',
-    color: '#text',
-    margin: '0',
-  },
-});
-
-const Section = tasty({
-  as: 'section',
-  styles: {
-    display: 'flex',
-    flow: 'column',
-    gap: '3x',
-
-    SectionTitle: {
-      $: 'h2',
-      preset: 'h2',
-      color: '#text',
-      margin: '0',
-    },
-  },
-});
+const sectionNames = [...new Set(projects.map((project) => project.section))];
 
 const Grid = tasty({
   as: 'div',
   styles: {
     display: 'grid',
-    gridColumns: '1fr',
-    gap: '3x',
+    gridColumns: {
+      '': 'repeat(2, minmax(0, 1fr))',
+      '@mobile': 'minmax(0, 1fr)',
+    },
+    gap: '2.5x',
   },
 });
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
-  name: 'Portfolio — Andrey Yamanov',
+  name: 'Projects — Andrey Yamanov',
   description:
     'Projects by Andrey Yamanov — Tasty ecosystem, open-source tools, and product work.',
   url: 'https://tenphi.me/portfolio',
@@ -65,28 +37,27 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title="Portfolio"
+  title="Projects"
   description="Projects by Andrey Yamanov — Tasty ecosystem, open-source tools, and product work."
   jsonLd={jsonLd}
 >
-  <Container>
-    <Stack gap="6x" padding="4x 0 8x">
-      <Heading>Portfolio</Heading>
-
-      {
-        sectionNames.map((sectionName) => (
-          <Section>
-            <h2>{sectionName}</h2>
-            <Grid>
-              {projects
-                .filter((project) => project.section === sectionName)
-                .map((project) => (
-                  <ProjectCard {...project} />
-                ))}
-            </Grid>
-          </Section>
-        ))
-      }
-    </Stack>
-  </Container>
+  <Page>
+    <PageIntro title="Projects">
+      Open-source tools for styling, color and AI agents, and products I have
+      worked on.
+    </PageIntro>
+    {
+      sectionNames.map((sectionName) => (
+        <Section title={sectionName}>
+          <Grid>
+            {projects
+              .filter((project) => project.section === sectionName)
+              .map((project) => (
+                <ProjectCard project={project as Project} />
+              ))}
+          </Grid>
+        </Section>
+      ))
+    }
+  </Page>
 </BaseLayout>

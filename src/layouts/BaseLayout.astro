@@ -1,5 +1,6 @@
 ---
 import '../config/tasty';
+import { pageColors } from '../config/theme';
 import GlobalStyles from '../components/GlobalStyles';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -97,12 +98,12 @@ const ogImageUrl = ogImage
 
     <meta
       name="theme-color"
-      content="#f5f6f8"
+      content={pageColors.light}
       media="(prefers-color-scheme: light)"
     />
     <meta
       name="theme-color"
-      content="#1a1e2e"
+      content={pageColors.dark}
       media="(prefers-color-scheme: dark)"
     />
 
@@ -114,187 +115,46 @@ const ogImageUrl = ogImage
   </head>
   <body>
     <GlobalStyles />
-    <Header />
+    <Header path={Astro.url.pathname} />
     <script is:inline>
       (function () {
-        // Apply preferences to the incoming document before it is painted.
-        // Root attributes (including the inline hue) are replaced by Astro.
-        document.addEventListener('astro:before-swap', function (event) {
-          var doc = event.newDocument;
-          ['theme', 'highContrast'].forEach(function (name) {
-            var key =
-              name === 'theme'
-                ? 'theme-preference'
-                : 'high-contrast-preference';
-            var saved = localStorage.getItem(key);
+        // Puts the saved appearance into a document before it's painted: this
+        // page now, and each page Astro's router swaps in. The controls'
+        // script (src/scripts/appearance.ts) saves it.
+        function saved(key) {
+          try {
+            return localStorage.getItem(key);
+          } catch {
+            return null;
+          }
+        }
+        function restore(doc) {
+          [
+            ['theme', 'theme-preference'],
+            ['highContrast', 'high-contrast-preference'],
+          ].forEach(function (pair) {
+            var value = saved(pair[1]);
             doc
-              .querySelectorAll('input[name="' + name + '"]')
+              .querySelectorAll('input[name="' + pair[0] + '"]')
               .forEach(function (radio) {
-                if (radio.value === saved) radio.checked = true;
+                if (radio.value === value) radio.checked = true;
               });
           });
-          doc.documentElement.setAttribute('data-js', '');
-          var hue = localStorage.getItem('hue-preference');
-          if (hue != null) {
+          var hue = saved('hue-preference');
+          if (hue !== null) {
             doc.documentElement.style.setProperty('--primary-hue', hue);
           }
+        }
+        restore(document);
+        document.addEventListener('astro:before-swap', function (event) {
+          restore(event.newDocument);
         });
       })();
     </script>
-    <script is:inline data-astro-rerun>
-      (function () {
-        var STORAGE_KEY = 'theme-preference';
-        var radios = document.querySelectorAll('input[name="theme"]');
-
-        var saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          var target = document.querySelector(
-            'input[name="theme"][value="' + saved + '"]',
-          );
-          if (target) target.checked = true;
-        }
-
-        radios.forEach(function (radio) {
-          radio.addEventListener('change', function () {
-            localStorage.setItem(STORAGE_KEY, this.value);
-          });
-        });
-      })();
+    <script>
+      import '../scripts/appearance';
     </script>
-    <script is:inline data-astro-rerun>
-      (function () {
-        var KEY = 'high-contrast-preference';
-        var radios = document.querySelectorAll('input[name="highContrast"]');
-
-        var saved = localStorage.getItem(KEY);
-        if (saved) {
-          var target = document.querySelector(
-            'input[name="highContrast"][value="' + saved + '"]',
-          );
-          if (target) target.checked = true;
-        }
-
-        radios.forEach(function (radio) {
-          radio.addEventListener('change', function () {
-            localStorage.setItem(KEY, this.value);
-          });
-        });
-      })();
-    </script>
-    <script is:inline data-astro-rerun>
-      (function () {
-        var STORAGE_KEY = 'hue-preference';
-        var root = document.documentElement;
-
-        // Marks that scripting is available: CSS swaps the 18-step radio track
-        // (the JS-free fallback) for the continuous range slider below.
-        root.setAttribute('data-js', '');
-
-        var slider = document.querySelector('[data-hue-slider]');
-        if (!slider) return;
-
-        // The popover open/close is pure CSS (:focus-within). JS only powers
-        // the hue slider, so enable it now that scripting is available.
-        slider.disabled = false;
-
-        function describe(value) {
-          slider.setAttribute('aria-valuetext', value + ' degrees');
-        }
-
-        // Rotate the browser tab icon with the palette. The numeric hue feeds
-        // straight into the OKLCH hue channel (same as the site's accent color),
-        // so an inline SVG data URI keeps the favicon in sync — JS only.
-        var icon = document.querySelector('[data-favicon]');
-        function updateFavicon(hue) {
-          if (!icon) return;
-          var svg =
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
-            '<text x="2" y="26" font-size="28" font-family="system-ui, sans-serif" font-weight="700" fill="oklch(0.62 0.17 ' +
-            hue +
-            ')">t</text></svg>';
-          icon.setAttribute(
-            'href',
-            'data:image/svg+xml,' + encodeURIComponent(svg),
-          );
-        }
-
-        var saved = localStorage.getItem(STORAGE_KEY);
-        if (saved != null) {
-          root.style.setProperty('--primary-hue', saved);
-          slider.value = saved;
-          updateFavicon(saved);
-        }
-        describe(slider.value);
-
-        slider.addEventListener('input', function () {
-          root.style.setProperty('--primary-hue', this.value);
-          localStorage.setItem(STORAGE_KEY, this.value);
-          describe(this.value);
-          updateFavicon(this.value);
-        });
-      })();
-    </script>
-    <script is:inline data-astro-rerun>
-      (function () {
-        // Progressive enhancement for the appearance popover. The panel opens
-        // purely via CSS `:focus-within`; this adds the accessible extras that
-        // need scripting: syncing `aria-expanded`, closing on Escape, and a
-        // click-to-toggle trigger — all while keeping focus on the button.
-        var widgets = document.querySelectorAll('[data-appearance]');
-        widgets.forEach(function (root) {
-          var button = root.querySelector('[data-appearance-button]');
-          if (!button) return;
-
-          function setExpanded(open) {
-            button.setAttribute('aria-expanded', open ? 'true' : 'false');
-          }
-          setExpanded(false);
-
-          // Snapshot open state at interaction start so a click that both
-          // focuses and opens the panel isn't immediately toggled shut.
-          var wasOpen = false;
-          function snapshot() {
-            wasOpen =
-              root.contains(document.activeElement) &&
-              !root.hasAttribute('data-collapsed');
-          }
-          button.addEventListener('pointerdown', snapshot);
-          button.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') snapshot();
-          });
-          button.addEventListener('click', function () {
-            if (wasOpen) {
-              root.setAttribute('data-collapsed', '');
-              setExpanded(false);
-            } else {
-              root.removeAttribute('data-collapsed');
-              setExpanded(true);
-            }
-            button.focus();
-          });
-
-          root.addEventListener('focusin', function () {
-            if (!root.hasAttribute('data-collapsed')) setExpanded(true);
-          });
-          root.addEventListener('focusout', function (e) {
-            if (!root.contains(e.relatedTarget)) {
-              root.removeAttribute('data-collapsed');
-              setExpanded(false);
-            }
-          });
-
-          root.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !root.hasAttribute('data-collapsed')) {
-              root.setAttribute('data-collapsed', '');
-              setExpanded(false);
-              button.focus();
-              e.stopPropagation();
-            }
-          });
-        });
-      })();
-    </script>
-    <main style="flex: 1 1 auto; display: flex; flex-direction: column;">
+    <main style="flex: 1 1 auto;">
       <slot />
     </main>
     <Footer />

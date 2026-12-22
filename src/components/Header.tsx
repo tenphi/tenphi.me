@@ -1,39 +1,54 @@
 import { tasty } from '@tenphi/tasty';
-import Container from './ui/Container';
 import AppearanceSettings from './AppearanceSettings';
 
-const StickyContainer = tasty(Container, {
+const AVATAR_SIZE = 34;
+
+const NAV = [
+  { href: '/portfolio', label: 'Projects' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/hobbies', label: 'Hobbies' },
+];
+
+const StickyContainer = tasty({
+  as: 'div',
   styles: {
-    position: 'sticky',
+    // The bar slides away on the way down the page and returns on the way up.
+    // It stays while its popover is open, which is anchored to it.
     inset: {
       _: '0 top',
       '@supports(container-type: scroll-state) & @(scroll-state(scrolled: block-end))':
-        '-10x top',
+        '-12x top',
+      ':has(:popover-open)': '0 top',
     },
-    transition: 'inset .5s',
+    position: 'sticky',
+    '$inset-transition': '.5s',
+    transition: 'inset',
     zIndex: 100,
+    width: {
+      '': 'initial 100% $max-width',
+      '@mobile': '(100% + 2x)',
+    },
+    margin: {
+      '': '0 auto',
+      '@mobile': '-1x',
+    },
     padding: {
       '': '2x 0',
       '@mobile': '1x 0',
-    },
-    width: {
-      '': 'initial (100dvw - 2x) ($max-width + 2x)',
-      '@tablet': 'initial (100dvw - 4x) ($max-width + 2x)',
     },
 
     // The topbar's frosted blur, on a layer under the bar.
     // - A `backdrop-filter` only samples what's right behind its element and
     //   mirrors it at the edges, so content crossing the bar's edge would show
     //   hard cuts. This layer reaches 3x past the bar on every side, so it
-    //   sees that content, and its mask cuts it back to the bar's rounded box
-    //   (the content box: the 3x padding minus the 3x reach).
+    //   sees that content, and its mask cuts it back to the bar's pill (the
+    //   content box: the 3x padding minus the 3x reach).
     // - It sits here, beside the header, not inside it: the header has a view
     //   transition name, which makes it a backdrop root, so a blur inside it
     //   couldn't see the page.
-    // - On phones and tablets it reaches only up and down. The gutter beside
-    //   the bar is 1x–2x there (less with classic scrollbars), and a layer
-    //   reaching past the viewport scrolls the page sideways. Only plain page
-    //   lies beside the bar anyway: content is narrower than the bar.
+    // - On phones it reaches only up and down. The gutter beside the bar is 1x
+    //   there, and a layer reaching past the viewport scrolls the page
+    //   sideways.
     Backdrop: {
       $: '&::before',
       content: '""',
@@ -41,18 +56,17 @@ const StickyContainer = tasty(Container, {
       // The header's box (the container's padding), grown by 3x.
       inset: {
         '': '-1x -3x',
-        '@tablet': '-1x 0',
         '@mobile': '-2x 0',
       },
       padding: {
         '': '3x',
-        '@tablet | @mobile': '3x 0',
+        '@mobile': '3x 0',
       },
-      radius: '(1cr + 3x)',
+      radius: '(4x + 3x)',
       pointerEvents: 'none',
       mask: 'linear-gradient(white, white) content-box',
       backdropFilter: {
-        '': 'blur(1x)',
+        '': 'blur(1.5x)',
         '@high-contrast': 'none',
       },
     },
@@ -63,101 +77,130 @@ const HeaderEl = tasty({
   as: 'header',
   styles: {
     recipe: 'glass',
-    // The appearance popover (inside the header) is open.
-    '@appearance-open':
-      ':has([data-appearance]:focus-within:not([data-collapsed]))',
-    // A view transition name makes the header a backdrop root: nothing inside
-    // it, the glass popover included, could blur the page behind. So the
-    // header drops its name while the popover is open. Navigating moves focus
-    // out of the popover first, so page transitions still capture the header.
-    viewTransitionName: {
-      '': 'header',
-      '@appearance-open': 'none',
+    viewTransitionName: 'header',
+    display: 'flex',
+    flow: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '1x',
+    radius: '4x',
+    padding: {
+      '': '.75x .75x .75x 1.75x',
+      '@mobile': '.75x .75x .75x 1.25x',
     },
-    // The popover closes after a 150ms delay and an 80ms fade. Its blur needs
-    // the page until then, so the name comes back only after 250ms. Opening
-    // drops it at once.
-    transition: {
-      '': 'view-transition-name 0s 250ms allow-discrete',
-      '@appearance-open': 'none',
-    },
-    radius: '1cr',
-    padding: '1.5x',
-    shadow: '0 .5x 1x #shadow',
+    shadow: '0 .5x 2x #shadow',
     '#glass-fill': {
-      '': '#surface.5',
-      '@high-contrast': '#surface-topbar',
+      '': '#card.7',
+      '@high-contrast': '#card',
     },
-    // The bar is translucent, so its edge derives from the opaque surface and
+    // The bar is translucent, so its edge derives from the opaque card and
     // stays a solid line over whatever scrolls underneath.
-    '#glass-edge': {
-      '': '#surface',
-      '@high-contrast': '#surface-topbar',
-    },
+    '#glass-edge': '#card',
 
     Edge: { $: '&::before', recipe: 'glass-edge' },
 
-    Nav: {
-      display: 'flex',
-      flow: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-    },
     SiteName: {
       display: 'flex',
+      flow: 'row',
       alignItems: 'center',
+      gap: '1.25x',
+      height: 'min 5.5x',
+      preset: 't2 / strong',
+      color: '#text',
       textDecoration: 'none',
-      margin: '-1x 0',
+      whiteSpace: 'nowrap',
+    },
+    // Only the avatar fits beside the links on a phone.
+    Name: {
+      hide: {
+        '': false,
+        '@mobile': true,
+      },
     },
     Avatar: {
       display: 'block',
-      width: '5x',
-      height: '5x',
+      flexShrink: '0',
+      width: '4.25x',
+      height: '4.25x',
     },
-    NavLinks: {
+    Menu: {
       display: 'flex',
       flow: 'row',
-      gap: '2x',
       alignItems: 'center',
+      gap: {
+        '': '.5x',
+        '@mobile': '0',
+      },
     },
     NavLink: {
-      preset: 'nav',
+      display: 'flex',
+      alignItems: 'center',
+      height: 'min 5.5x',
+      padding: {
+        '': '0 1.75x',
+        '@mobile': '0 1.25x',
+      },
+      radius: 'round',
+      preset: {
+        '': 'nav',
+        '@own([aria-current])': 'nav / strong',
+      },
       color: {
         '': '#text-soft',
-        '@own(:hover)': '#text',
+        '@own(:hover | [aria-current])': '#text',
+      },
+      fill: {
+        '': '#clear',
+        '@own([aria-current])': '#accent-tint-surface',
       },
       textDecoration: 'none',
-      transition: 'color 0.15s',
+      transition: 'color, fill',
     },
   },
   elements: {
-    Nav: 'nav',
     SiteName: 'a',
+    Name: 'span',
     Avatar: 'img',
-    NavLinks: 'div',
+    Menu: 'div',
     NavLink: 'a',
   },
 });
 
-export default function Header() {
+export default function Header({ path }: { path: string }) {
+  const current = path.replace(/\/$/, '');
+
   return (
     <StickyContainer>
       <HeaderEl>
-        <HeaderEl.Nav>
-          <HeaderEl.SiteName href="/">
-            <HeaderEl.Avatar
-              src="/avatar-face.svg"
-              alt="tenphi.me"
-              width={40}
-              height={40}
-            />
-          </HeaderEl.SiteName>
-          <HeaderEl.NavLinks>
-            <HeaderEl.NavLink href="/portfolio">Portfolio</HeaderEl.NavLink>
-            <HeaderEl.NavLink href="/blog">Blog</HeaderEl.NavLink>
-            <AppearanceSettings />
-          </HeaderEl.NavLinks>
-        </HeaderEl.Nav>
+        <HeaderEl.SiteName href="/" aria-label="Andrey Yamanov, home">
+          <HeaderEl.Avatar
+            src="/avatar-face.svg"
+            alt=""
+            width={AVATAR_SIZE}
+            height={AVATAR_SIZE}
+          />
+          <HeaderEl.Name>Andrey Yamanov</HeaderEl.Name>
+        </HeaderEl.SiteName>
+        <HeaderEl.Menu>
+          <nav aria-label="Main" style={{ display: 'contents' }}>
+            {NAV.map(({ href, label }) => (
+              <HeaderEl.NavLink
+                key={href}
+                href={href}
+                aria-current={
+                  current === href
+                    ? 'page'
+                    : current.startsWith(`${href}/`)
+                      ? 'true'
+                      : undefined
+                }
+              >
+                {label}
+              </HeaderEl.NavLink>
+            ))}
+          </nav>
+          <AppearanceSettings />
+        </HeaderEl.Menu>
       </HeaderEl>
     </StickyContainer>
   );

@@ -114,7 +114,7 @@ const Head = tasty({
 const GroupTitle = tasty({
   as: 'div',
   styles: {
-    preset: 'overline',
+    preset: 't3 / strong',
     color: '#text-soft',
     padding: '2x 0 .75x',
   },

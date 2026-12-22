@@ -3,18 +3,27 @@ import { tasty } from '@tenphi/tasty';
 const Link = tasty({
   as: 'a',
   styles: {
-    preset: 'bold',
+    preset: 'inherit / strong',
     color: {
       '': '#accent-text',
-      ':hover': '#accent-text-2',
+      ':hover': '#accent-text-hover',
     },
     textDecoration: {
       '': 'none',
       ':hover': 'underline',
     },
-    transition: 'color 0.15s',
+    transition: 'color',
   },
-  styleProps: ['color'],
+  variants: {
+    default: {},
+    // A link on its own, not in a sentence: tall enough to tap.
+    action: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      height: 'min 5.5x',
+      whiteSpace: 'nowrap',
+    },
+  },
 });
 
 export default Link;

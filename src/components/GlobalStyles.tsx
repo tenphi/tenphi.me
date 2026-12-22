@@ -14,6 +14,8 @@ export default function GlobalStyles() {
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     img { max-width: 100%; height: auto; display: block; }
+    h1, h2, h3, h4 { text-wrap: balance; }
+    p, li { text-wrap: pretty; }
     .sr-only {
       position: absolute;
       width: 1px;
@@ -30,7 +32,9 @@ export default function GlobalStyles() {
   useGlobalStyles('html', {
     font: true,
     color: '#text',
-    fill: '#surface',
+    fill: '#page',
+    // Keeps the target of an in-page link clear of the topbar.
+    scrollPadding: '12x top',
     containerType: 'scroll-state',
     containerName: 'page',
     '-webkit-font-smoothing': 'antialiased',
@@ -39,15 +43,18 @@ export default function GlobalStyles() {
 
   useGlobalStyles('body', {
     preset: 't2',
-    margin: '0',
-    padding: '0',
+    // The page's gutter.
+    padding: {
+      '': '0 3x 2x',
+      '@mobile': '1x 2x',
+    },
   });
 
   useGlobalStyles('.astro-route-announcer', {
     position: 'absolute',
     inset: '0 top left',
-    width: '1px',
-    height: '1px',
+    width: '1bw',
+    height: '1bw',
     overflow: 'hidden',
     clipPath: 'inset(50%)',
     whiteSpace: 'nowrap',

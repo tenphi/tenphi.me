@@ -21,7 +21,7 @@ const Bar = tasty({
         '@own(:hover)': '#accent-text',
       },
       textDecoration: 'none',
-      transition: 'color 0.15s',
+      transition: 'color',
     },
     Spacer: {
       flexGrow: 1,
@@ -50,7 +50,7 @@ const Bar = tasty({
         '@own(:active)': '1.04',
         '@media(prefers-reduced-motion: reduce)': '1',
       },
-      transition: '##glass-fill 0.15s, scale 0.15s ease-out',
+      transition: '##glass-fill, scale',
     },
     FollowEdge: { $: 'Follow::before', recipe: 'glass-edge' },
   },

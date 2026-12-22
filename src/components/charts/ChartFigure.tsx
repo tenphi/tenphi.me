@@ -21,7 +21,7 @@ const Figure = tasty({
       '': '2.5x',
       '@mobile': '2x',
     },
-    fill: '#surface',
+    fill: '#card',
     border: true,
     radius: '1cr',
 

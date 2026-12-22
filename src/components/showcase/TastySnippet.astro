@@ -1,0 +1,56 @@
+---
+import { Code } from 'astro:components';
+import { tasty } from '@tenphi/tasty';
+import type { ComponentProps } from 'astro/types';
+import { tastyCodeTheme } from '../../lib/shiki-theme';
+import Tile from './Tile';
+
+const CODE = `const Button = tasty({
+  styles: {
+    fill: {
+      '': '#accent-surface',
+      ':hover': '#accent-surface-hover',
+      'loading | disabled': '#surface',
+    },
+    padding: '1x 2x',
+  },
+});`;
+
+// The tile is the code's surface, and it's decoration, so the block needs no
+// fill of its own and no keyboard focus.
+const plainBlock: NonNullable<
+  ComponentProps<typeof Code>['transformers']
+>[number] = {
+  pre(node) {
+    delete node.properties.style;
+    delete node.properties.tabindex;
+  },
+};
+
+const Snippet = tasty(Tile, {
+  styles: {
+    alignItems: 'center',
+    padding: {
+      '': '2.75x 3x',
+      '@mobile': '2x 1.5x',
+    },
+    Block: { $: '> pre', width: 'min 0', overflow: 'hidden' },
+    Code: {
+      $: '> pre > code',
+      preset: {
+        '': 'code-block',
+        '@mobile': 'code-small',
+      },
+    },
+  },
+});
+---
+
+<Snippet>
+  <Code
+    code={CODE}
+    lang="tsx"
+    theme={tastyCodeTheme}
+    transformers={[plainBlock]}
+  />
+</Snippet>

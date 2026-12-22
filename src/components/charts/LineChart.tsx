@@ -126,7 +126,7 @@ const Dot = tasty({
       'tone=accent': '#accent-text',
     },
     // A ring in the card's color keeps the dot apart from the line under it.
-    shadow: '0 0 0 2bw #surface',
+    shadow: '0 0 0 2bw #card',
   },
 });
 
@@ -190,7 +190,7 @@ const Column = tasty({
       flow: 'column',
       gap: '.5x',
       padding: '1x 1.5x',
-      fill: '#surface',
+      fill: '#card',
       border: true,
       radius: true,
       shadow: '0 1x 2x #shadow',

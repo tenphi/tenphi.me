@@ -26,11 +26,14 @@
     "@tabler/icons-react": "^3.41.1",
     "@tenphi/glaze": "3.5.2",
     "@tenphi/tasty": "3.26.6",
+    "@uniaria/core": "^0.19.0",
+    "@uniaria/elements": "^0.19.0",
     "astro": "^6.4.8",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "reading-time": "^1.5.0",
-    "satori": "^0.26.0"
+    "satori": "^0.26.0",
+    "sharp": "0.34.5"
   },
   "devDependencies": {
     "@atproto/api": "^0.20.28",

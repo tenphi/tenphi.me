@@ -4,6 +4,10 @@ export default {
   tokens: [
     ...Object.keys(colorTokens),
 
+    '#page',
+    '#card',
+    '#scrollbar-thumb',
+    '#scrollbar-track',
     '$gap',
     '$radius',
     '$large-card-radius',
@@ -27,16 +31,21 @@ export default {
   recipes: ['glass', 'glass-edge', 'glass-accent'],
 
   presets: [
+    'display',
     'h1',
     'h2',
     'h3',
+    'piece',
+    'lead',
     't1',
     't2',
     'prose',
     't3',
     'nav',
     'code',
+    'code-small',
+    'code-block',
+    'code-large',
     'label',
-    'overline',
   ],
 };

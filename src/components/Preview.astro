@@ -136,25 +136,32 @@ if (js) sources.push({ lang: 'js', code: dedent(js) });
 
   {
     showCode && sources.length > 0 && (
-      <div class="preview-code">
-        <div class="preview-code-panels" data-expanded="false">
-          {sources.map((s) => (
-            <div class="preview-code-block">
-              <div class="preview-code-label">{langLabel[s.lang]}</div>
-              <div class="preview-code-scroll">
-                <Code
-                  code={s.code + '\n'}
-                  lang={s.lang}
-                  theme={tastyCodeTheme}
-                />
+      <tp-disclosure>
+        <div class="preview-code" data-uni="disclosure">
+          <div class="preview-code-panels" data-element="Panel">
+            {sources.map((s) => (
+              <div class="preview-code-block">
+                <div class="preview-code-label">{langLabel[s.lang]}</div>
+                <div class="preview-code-scroll">
+                  <Code
+                    code={s.code + '\n'}
+                    lang={s.lang}
+                    theme={tastyCodeTheme}
+                  />
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
+          <button
+            type="button"
+            class="preview-code-toggle"
+            data-element="Trigger"
+          >
+            <span class="preview-code-show">Show code</span>
+            <span class="preview-code-hide">Hide code</span>
+          </button>
         </div>
-        <button type="button" class="preview-code-toggle" aria-expanded="false">
-          Show code
-        </button>
-      </div>
+      </tp-disclosure>
     )
   }
 </div>
@@ -167,7 +174,7 @@ if (js) sources.push({ lang: 'js', code: dedent(js) });
     border: 1px solid var(--border-color);
     border-radius: var(--card-radius);
     overflow: hidden;
-    background: var(--surface-color);
+    background: var(--card-color);
   }
 
   .preview-chrome {
@@ -176,7 +183,7 @@ if (js) sources.push({ lang: 'js', code: dedent(js) });
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
     border-bottom: 1px solid var(--border-color);
-    background: var(--surface-2-color);
+    background: var(--page-color);
     min-height: 2rem;
   }
 
@@ -213,13 +220,13 @@ if (js) sources.push({ lang: 'js', code: dedent(js) });
 
   .preview-surface {
     padding: 1.25rem;
-    background: var(--surface-color);
+    background: var(--card-color);
   }
 
   .preview :global(iframe) {
     width: 100%;
     border: none;
-    background: var(--surface-color);
+    background: var(--card-color);
     display: block;
     min-height: 2rem;
   }
@@ -230,13 +237,31 @@ if (js) sources.push({ lang: 'js', code: dedent(js) });
 
   .preview-code-panels {
     height: 0;
-    overflow: hidden;
-    interpolate-size: allow-keywords;
+    overflow: clip;
     transition: height 0.25s ease;
   }
 
-  .preview-code-panels[data-expanded='true'] {
-    height: auto;
+  .preview-code[data-expanded] .preview-code-panels {
+    height: var(--panel-height);
+  }
+
+  .preview-code-hide,
+  .preview-code[data-expanded] .preview-code-show {
+    display: none;
+  }
+
+  .preview-code[data-expanded] .preview-code-hide {
+    display: inline;
+  }
+
+  /* Without scripting the code stays open and the button goes away. */
+  @media (scripting: none) {
+    .preview-code-panels {
+      height: auto;
+    }
+    .preview-code-toggle {
+      display: none;
+    }
   }
 
   .preview-code-block {
@@ -253,7 +278,7 @@ if (js) sources.push({ lang: 'js', code: dedent(js) });
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-soft-color);
-    background: var(--surface-2-color);
+    background: var(--page-color);
     border-bottom: 1px solid var(--border-color);
   }
 
@@ -282,7 +307,7 @@ if (js) sources.push({ lang: 'js', code: dedent(js) });
     padding: 0.5rem 0.75rem;
     border: none;
     border-top: 1px solid var(--border-color);
-    background: var(--surface-2-color);
+    background: var(--page-color);
     color: var(--accent-text-color);
     font: inherit;
     font-size: 0.8rem;
@@ -291,12 +316,14 @@ if (js) sources.push({ lang: 'js', code: dedent(js) });
     text-align: center;
   }
 
-  .preview-code-toggle:hover {
-    background: var(--surface-down-color);
+  .preview-code-toggle[data-hovered] {
+    background: var(--accent-tint-surface-color);
   }
 </style>
 
 <script>
+  import '../scripts/disclosure';
+
   const initialized = new WeakSet<Element>();
   const io = new IntersectionObserver(
     (entries) => {
@@ -327,20 +354,6 @@ if (js) sources.push({ lang: 'js', code: dedent(js) });
   );
 
   function initializePreviews() {
-    document.querySelectorAll('.preview-code-toggle').forEach((btn) => {
-      if (initialized.has(btn)) return;
-      initialized.add(btn);
-      btn.addEventListener('click', () => {
-        const panels = btn.previousElementSibling;
-        if (!(panels instanceof HTMLElement)) return;
-
-        const expanded = panels.dataset.expanded === 'true';
-        panels.dataset.expanded = String(!expanded);
-        btn.setAttribute('aria-expanded', String(!expanded));
-        btn.textContent = expanded ? 'Show code' : 'Hide code';
-      });
-    });
-
     document
       .querySelectorAll<HTMLIFrameElement>('iframe[data-preview-srcdoc]')
       .forEach((frame) => {

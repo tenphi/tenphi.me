@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MusicPiece from '../components/MusicPiece';
+import PhotoGallery from '../components/PhotoGallery.astro';
+import Page from '../components/ui/Page';
+import PageIntro from '../components/ui/PageIntro';
+import Section from '../components/ui/Section';
+
+const description = 'Music and photography by Andrey Yamanov, off the clock.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Off the clock — Andrey Yamanov',
+  description,
+  url: 'https://tenphi.me/hobbies',
+  author: {
+    '@type': 'Person',
+    name: 'Andrey Yamanov',
+    url: 'https://tenphi.me',
+  },
+};
+---
+
+<BaseLayout title="Off the clock" description={description} jsonLd={jsonLd}>
+  <Page>
+    <PageIntro title="Off the clock">
+      Music I arrange and transcribe, and photos I take when I’m not building
+      interfaces.
+    </PageIntro>
+    <Section title="Music">
+      <MusicPiece />
+    </Section>
+    <Section title="Photography">
+      <PhotoGallery />
+    </Section>
+  </Page>
+</BaseLayout>
+
+<script>
+  import '../scripts/disclosure';
+</script>

@@ -10,8 +10,8 @@ const Logo = tasty({
     display: 'block',
     svgFill: '#text',
 
-    // The accent solved against the icon tile's fill (#surface-2).
-    Frosting: { svgFill: '#accent-text-2' },
+    // The accent solved against the icon tile's fill (#page).
+    Frosting: { svgFill: '#accent-text' },
   },
   elements: {
     Frosting: 'g',

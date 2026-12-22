@@ -36,11 +36,16 @@
 - Tool: `tasty:config` — List the names the app's Tasty config defines (tokens, presets, recipes, state aliases, units, functions), or the values of one kind, with the app's setup loaded (tasty:scripts/config)
 - Tool: `tasty:config-sync` — Check that tasty.config lists the names the app's configure() defines, for the ESLint plugin and the editor; exits with 1 when they drift (tasty:scripts/config-sync)
 
+## @uniaria/core
+
+- Always-on rule: UniAria components — Using a component, Writing your own. Read it with `help @uniaria/core` (uniaria:rules/usage)
+- Docs: .harnesspm/docs/uniaria/llms.txt (uniaria:docs)
+
 <!-- END:harnesspm -->
 
 ## Project Overview
 
-Personal website and blog for Andrey Yamanov at [https://tenphi.me](https://tenphi.me). Fully static Astro 6 site with React components rendered at build time — no hydrated React islands. Small scripts enhance appearance controls and blog previews; Astro's client router loads lazily on internal-link intent.
+Personal website and blog for Andrey Yamanov at [https://tenphi.me](https://tenphi.me). Fully static Astro 6 site with React components rendered at build time — no hydrated React islands. Small scripts and [UniAria](https://uniaria.tenphi.me) custom elements add behavior to the server-rendered markup; Astro's client router loads lazily on internal-link intent.
 
 Repository: <https://github.com/tenphi/tenphi.me>
 
@@ -69,6 +74,7 @@ Repository: <https://github.com/tenphi/tenphi.me>
 - **Framework**: Astro 6 — static output, zero client JS by default
 - **UI**: React 19 via `@astrojs/react` — SSR only, no `client:*` directives
 - **Styling**: `@tenphi/tasty` — CSS-in-JS with design tokens, state-aware styles
+- **Behavior**: `@uniaria/core` + `@uniaria/elements` — popover, slider, radio group, disclosure and dialog as `tp-*` custom elements
 - **Color theme**: `@tenphi/glaze` — OKHSL-based theme generator with WCAG contrast solving
 - **Content**: Astro Content Layer with Markdown (`src/content/blog/`)
 - **Code highlighting**: Shiki with custom theme (`src/lib/shiki-theme.ts`) and Tasty grammar (`src/lib/tasty.tmLanguage.json`)
@@ -103,8 +109,12 @@ scripts/
   publish-atproto.ts      standard.site publisher (records + announcement posts)
 
 src/
+  assets/
+    photos/               Gallery photos: no metadata, neutral file names
+    harnesspm-stack.svg   The drawing from harnesspm's home page, inlined
+
   config/
-    theme.ts              Glaze color theme definition (hue, saturation, semantic colors)
+    theme.ts              Glaze color themes (primary, syntax, harnesspm logo)
     tasty.ts              configure() call — tokens, states, presets, recipes (imports theme, glass)
     glass.ts              Glass surface tokens + recipes (1px edge ring, fill gradient)
     site.ts               Central site + AT Protocol identity config
@@ -113,12 +123,18 @@ src/
   content.config.ts       Blog collection schema (Content Layer, glob loader)
   content/blog/           Markdown blog posts
 
+  data/
+    projects.json         Every project, by category
+    music.ts              Lilium and its two editions
+    photos.ts             The gallery's rows: file, title, alt text
+
   layouts/
-    BaseLayout.astro      HTML shell — <head>, meta, OG, JSON-LD, fonts, theme script
+    BaseLayout.astro      HTML shell — <head>, meta, OG, JSON-LD, fonts, preference restore
 
   pages/
-    index.astro           Home page — bio, projects, recent posts
-    portfolio.astro       Portfolio / projects page
+    index.astro           Home — intro, hue slider, featured projects, recent posts
+    portfolio.astro       Projects
+    hobbies.astro         Music and photography
     blog/
       index.astro         Blog listing (newest first)
       [...slug].astro     Individual blog post
@@ -127,34 +143,46 @@ src/
       default.png.ts      Default OG image
       blog/[...slug].png.ts  Per-post OG image
 
+  scripts/                Client scripts, imported by the pages that need them
+    appearance.ts         Hue, theme and contrast: UniAria's Popover, Slider, RadioGroup
+    disclosure.ts         Registers UniAria's Disclosure
+    photo-viewer.ts       The gallery's photo dialog (UniAria's Dialog)
+
   components/
-    Header.tsx            Site header with nav + theme switcher
+    Header.tsx            Topbar: name, nav, appearance settings
+    AppearanceSettings.tsx  The topbar's popover: hue, theme, contrast
+    HueSlider.tsx         The hue slider, in the popover and in the home page's card
+    Hero.tsx, HueCard.tsx, FeaturedProjects.astro, HobbiesTeaser.tsx  Home page sections
+    showcase/             The featured projects' pictures: Tasty code, Glaze ramp,
+                          harnesspm stack, UI Kit board
     LazyRouter.astro      Link-intent bootstrap + lazy Astro client router
     Footer.tsx            Site footer
     GlobalStyles.tsx      useGlobalStyles + useRawCSS (reset, typography, body)
-    PostCard.tsx          Blog post card for listings
-    PostList.tsx          Blog post list wrapper
-    ProjectCard.tsx       Portfolio project card
-    HarnesspmLogo.tsx     harnesspm logo, inline so it follows the accent color
+    PostList.tsx          Rows of posts, on the home page and in the blog
+    ProjectCard.tsx       Project card, with an optional picture; ProjectIcon.tsx is its icon
+    HarnesspmLogo.tsx     harnesspm logo, inline: its own gradient, turned with the site's hue
     TastyLogo.tsx         Tasty logo, inline: accent frosting, text-colored cup
     CookbookLogo.tsx      Cookbook logo, inline: text outline, accent-tinted cover
     ArticleContent.tsx    Markdown article content styles
-    ThemeSwitcher.tsx     Light/dark theme toggle (inline script for persistence)
+    TableOfContents.tsx   A post's sections: beside the text, or folded above it
+    Preview.astro         Live HTML preview in a post, with its code
+    MusicPiece.tsx        A piece of music and its editions
+    PhotoGallery.astro    Photo rows + the photo dialog
     EngagementBar.tsx     Build-time Bluesky like/repost/reply counts + follow
     BlueskyComments.tsx   Build-time Bluesky reply thread (SSR, no client JS)
-    ui/
-      Container.tsx       Max-width centered wrapper
-      Stack.tsx           Flex stack (direction + gap)
-      Text.tsx            Typography component with preset support
-      Link.tsx            Styled anchor with hover states
-      Tag.tsx             Tag/badge component
-      Divider.tsx         Horizontal rule
+    ui/                   Shared parts: Page, PageIntro, Section, Card, Container, Stack,
+                          ButtonLink, Link, Tags, Disclosure, SegmentedControl, Divider
 
   lib/
     og-image.ts           Satori OG image generation utility
     shiki-theme.ts        Custom Shiki syntax theme
     tasty.tmLanguage.json TextMate grammar for Tasty DSL syntax highlighting
     bluesky.ts            Build-time public Bluesky API reader (social layer)
+    posts.ts              Published posts, newest first
+    format-date.ts        Dates for people and for `datetime`
+
+  types/
+    elements.d.ts         JSX types of the `tp-*` elements
 
   utils/
     markdown-to-text.ts   Markdown -> plaintext for document textContent
@@ -173,19 +201,29 @@ Colors are generated by `@tenphi/glaze` in `src/config/theme.ts`:
 - `glaze(hue, saturation)` creates a theme seed
 - `.colors({...})` defines semantic roles with contrast constraints (e.g., `contrast: 'AAA'`)
 - `.tasty()` exports tokens in Tasty's format with automatic dark mode variants
-- Dark mode is handled via `prefers-color-scheme` media query + a `ThemeSwitcher` that persists choice to `localStorage`
+- Tones use Glaze's default light and dark windows. Don't set `lightTone` or `darkTone`.
+- The hue is live: `$primary-hue` turns every color of the primary theme, from the slider in the topbar and on the home page
+- Dark mode and high contrast follow the system, or the visitor's choice in `AppearanceSettings`, which `localStorage` keeps
+
+After a change to the theme, check every contrast floor: `npx -y @harnesspm/cli run glaze:inspect 'src/config/theme.ts#primaryPalette'`, then the same for `#syntaxPalette`.
 
 ### Token Mapping
 
 | Tasty token | Usage |
 |---|---|
-| `#surface` | Page background |
-| `#surface-2` | Code blocks, subtle backgrounds |
+| `#page` | Page background. `#surface-2` in light, `#surface` in dark |
+| `#card` | Cards, code blocks, the topbar. The other one of the two, so a card is lighter than the page in both schemes |
+| `#accent-tint-surface` | Inline code, current nav item, quiet tinted areas |
 | `#text` | Primary text |
 | `#text-soft` | Secondary text, metadata |
 | `#border` | Borders, dividers |
 | `#accent-text` | Links, accent text |
 | `#accent-text-hover` | Link hover state |
+| `#accent-surface`, `#accent-surface-text` | Buttons and other accent fills, and the text on them |
+| `#ramp-1` … `#ramp-7` | A ramp of the site's hue, for pictures and charts |
+| `#scrim`, `#scrim-text` | The photo dialog |
+
+Style with `#page` and `#card`, not with `#surface` and `#surface-2`: those two trade places in dark.
 
 ### State Aliases
 
@@ -194,7 +232,18 @@ Colors are generated by `@tenphi/glaze` in `src/config/theme.ts`:
 | `@mobile` | `@media(w < 640px)` |
 | `@tablet` | `@media(640px <= w < 1024px)` |
 | `@desktop` | `@media(w >= 1024px)` |
-| `@dark` | `@media(prefers-color-scheme: dark)` |
+| `@dark` | Dark chosen, or the system's dark with "System" chosen |
+| `@high-contrast` | The same, for contrast |
+
+### Scoping Sub-elements
+
+A sub-element matches at any depth. When a component holds other components (`Section`, the post page), scope its parts with `$: '>'` or `$: '> Head >'`, or its `Title` also styles theirs.
+
+### Behavior
+
+UniAria supplies the behavior of every popover, slider, radio group, disclosure and dialog. The markup is rendered at build time, `defineElement(…, { prefix: 'tp' })` registers the elements, and styles read the state attributes UniAria writes (`hovered`, `open`, `expanded`, `dragging`). Don't write these behaviors by hand.
+
+Everything works without JavaScript too: the popover opens, disclosures stay open, photos are links to files.
 
 ### Glass Surfaces
 
@@ -208,19 +257,19 @@ How to apply it:
 ```ts
 styles: {
   recipe: 'glass', // 'glass glass-accent' on an accent fill (adds a soft glow)
-  '#glass-fill': '#surface', // the fill, or a state map of fills — not `fill`
-  transition: '##glass-fill .2s', // transition the token, not `fill`
+  '#glass-fill': '#card', // the fill, or a state map of fills — not `fill`
+  transition: '##glass-fill', // transition the token, not `fill`
   Edge: { $: '&::before', recipe: 'glass-edge' }, // `Icon::before` for a sub-element
 }
 ```
 
 - Set `#glass-edge` to an opaque color when the fill is translucent (see the topbar).
-- A clear fill (`#surface.0`) hides the ring too.
+- A clear fill (`#card.0`) hides the ring too.
 - The ring uses `::before`, so a glass surface can't use `::before` for anything else.
 - The hue slider isn't glass at rest: its track is a thin plain rainbow rail, and its thumb is a white pill that turns to glass only while dragged, like macOS sliders. The thumb is a separate element over the invisible native thumb, because a range input can't host `::before` (see `HueSlider.tsx`).
-- Buttons and badges are pills (`radius: 'round'`).
-- Badges (tags) aren't glass: they aren't buttons. They're plain `#accent-surface` pills.
-- Nothing nested inside a glass surface is glass itself: switcher options are plain tints on the glass track, and a project card's icon tile is a plain `#surface-2` tile.
+- Large cards (`ui/Card.tsx`) keep the ring but not the gradient: over that much area it reads as a stain.
+- Buttons are pills (`radius: 'round'`). Tags are quiet text, not badges.
+- Nothing nested inside a glass surface is glass itself: switcher options are plain tints on the glass track.
 - Translucent glass (topbar, appearance popover) blurs the page with `backdrop-filter`. Two gotchas:
   - A `backdrop-filter` only samples what's right behind its element and mirrors it at the edges. For an even blur, put it on a layer that reaches past the surface and mask it back to the surface's shape (the topbar's `Backdrop` in `Header.tsx`). Keep that reach inside the page gutter: a layer past the viewport's side scrolls the page sideways. On phones and tablets the topbar's layer reaches only up and down.
   - An ancestor with `backdrop-filter` or `view-transition-name` is a _backdrop root_: a blur inside it can't see the page. So the topbar's blur layer sits beside the header, not inside it, and the header drops its view transition name while the popover is open.
@@ -240,6 +289,7 @@ draft: false
 ```
 
 - `draft: true` posts are excluded from production builds
+- A post with three or more `##` headings gets a table of contents
 - Tags are optional
 - Reading time is computed automatically via the `reading-time` package
 
@@ -250,10 +300,17 @@ draft: false
 | `/` | `pages/index.astro` | Home — bio, project highlights, recent posts |
 | `/blog` | `pages/blog/index.astro` | Blog listing, newest first |
 | `/blog/[slug]` | `pages/blog/[...slug].astro` | Individual blog post |
-| `/portfolio` | `pages/portfolio.astro` | Projects showcase |
+| `/portfolio` | `pages/portfolio.astro` | Projects |
+| `/hobbies` | `pages/hobbies.astro` | Music and photography |
 | `/rss.xml` | `pages/rss.xml.ts` | RSS feed |
 | `/og/default.png` | `pages/og/default.png.ts` | Default OG image |
 | `/og/blog/[slug].png` | `pages/og/blog/[...slug].png.ts` | Per-post OG image |
+
+## Photos and Scores
+
+- A photo goes into `src/assets/photos/` and gets a row entry in `src/data/photos.ts` with a title and alt text. Astro makes the sizes and publishes only those, not the source file.
+- Before you add a photo, strip all its metadata (EXIF, XMP, IPTC, dates, GPS) and give it a neutral file name: no date, camera number or guessed place. Leave names of people and places out of its title and alt text too.
+- A score's PDF goes into `public/music/`, and its path into `pdf` in `src/data/music.ts`: the download button then shows. Check the file first: PDFs bought or exported from MuseScore can carry the account's email.
 
 ## SEO
 
@@ -297,5 +354,6 @@ Local dev without credentials works with whatever is already in the committed ma
 - Astro pages (`.astro`) compose React components for layout and styling
 - No `client:*` directives — everything renders at build time
 - Client scripts must handle Astro page swaps. Reinitialize page-specific controls on `astro:page-load` (or use `data-astro-rerun` for inline scripts), and restore visual preferences before `astro:before-swap` paints the new document.
+- One warning in `pnpm lint` is one too many: fix it, or disable that line with a reason
 - All style values use Tasty DSL — design tokens (`#color`, `$token`), custom units (`2x`, `1r`), state maps
 - Follow existing Prettier config: use `prettier-plugin-astro` for `.astro` files

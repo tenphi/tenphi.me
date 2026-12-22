@@ -2,7 +2,7 @@ import { tasty } from '@tenphi/tasty';
 
 // The Cookbook logo (apps/reference/cookbook.svg in the Cookbook repo), drawn
 // inline so it follows the site's theme: the outline takes the text color, the
-// chef's hat and the pages the surface color, and the cover the accent color.
+// chef's hat and the pages the card color, and the cover the accent color.
 // An <img> can't read the theme, so the hue slider, dark mode and high
 // contrast wouldn't reach it.
 const Logo = tasty({
@@ -11,10 +11,10 @@ const Logo = tasty({
     display: 'block',
     color: '#text',
 
-    Paper: { svgFill: '#surface' },
+    Paper: { svgFill: '#card' },
     // The accent over the paper: a light tint in the light scheme and a deep
     // one in the dark, so the face drawn in the text color reads on it.
-    Cover: { svgFill: '#surface+#accent-text-2.6' },
+    Cover: { svgFill: '#card+#accent-text.6' },
   },
   elements: {
     Paper: 'g',

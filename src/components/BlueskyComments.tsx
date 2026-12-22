@@ -24,13 +24,13 @@ const Wrapper = tasty({
       preset: 'bold',
       color: {
         '': '#accent-text',
-        ':hover': '#accent-text-2',
+        '@own(:hover)': '#accent-text-hover',
       },
       textDecoration: {
         '': 'none',
-        ':hover': 'underline',
+        '@own(:hover)': 'underline',
       },
-      transition: 'color 0.15s',
+      transition: 'color',
     },
     Empty: {
       preset: 't3',
@@ -68,7 +68,7 @@ const Comment = tasty({
       width: '5x',
       height: '5x',
       radius: 'round',
-      fill: '#surface-2',
+      fill: '#card',
       flexGrow: 0,
       flexShrink: 0,
       flexBasis: 'auto',
@@ -95,10 +95,10 @@ const Comment = tasty({
         '@own(:hover)': '#accent-text',
       },
       textDecoration: 'none',
-      transition: 'color 0.15s',
+      transition: 'color',
     },
     Handle: {
-      preset: 'overline',
+      preset: 't3',
       color: '#text-soft',
     },
     Text: {

@@ -1,0 +1,46 @@
+---
+import { tasty } from '@tenphi/tasty';
+import projects from '../data/projects.json';
+import ProjectCard, { type Project } from './ProjectCard';
+import GlazeRamp from './showcase/GlazeRamp';
+import HarnesspmStack from './showcase/HarnesspmStack';
+import TastySnippet from './showcase/TastySnippet.astro';
+import UiKitBoard from './showcase/UiKitBoard';
+
+// Rows of a wide and a narrow card, the wide one on alternating sides.
+const Grid = tasty({
+  as: 'div',
+  styles: {
+    '@stacked': '@media(w < 860px)',
+    display: 'grid',
+    gridColumns: {
+      '': 'repeat(5, minmax(0, 1fr))',
+      '@stacked': 'minmax(0, 1fr)',
+    },
+    gap: '2.5x',
+
+    Card: {
+      $: '> *',
+      gridColumn: {
+        '': 'span 2',
+        '@own(:nth-child(4n + 1) | :nth-child(4n))': 'span 3',
+        '@stacked': 'auto',
+      },
+    },
+  },
+});
+
+function project(id: string): Project {
+  const found = projects.find((item) => item.id === id);
+  if (!found) throw new Error(`No project "${id}" in projects.json`);
+  return found as Project;
+}
+---
+
+<Grid>
+  <ProjectCard project={project('tasty')}><TastySnippet /></ProjectCard>
+  <ProjectCard project={project('glaze')}><GlazeRamp /></ProjectCard>
+  <ProjectCard project={project('harnesspm')}><HarnesspmStack /></ProjectCard>
+  <ProjectCard project={project('cube-cloud-uikit')}><UiKitBoard /></ProjectCard
+  >
+</Grid>
