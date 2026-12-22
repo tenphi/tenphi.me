@@ -113,7 +113,7 @@
   {
     "id": "cube-cloud-uikit",
     "title": "Cube UI Kit",
-    "href": "https://main--626ee6db91d1c8004a912249.chromatic.com/",
+    "href": "https://cube-ui-kit.vercel.app/",
     "description": "The design system behind Cube: 100+ accessible React components, built on React Aria and running in production across the product.",
     "tags": ["React Aria", "Tasty", "Glaze"],
     "icon": {
