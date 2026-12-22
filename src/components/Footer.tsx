@@ -5,7 +5,7 @@ import Link from './ui/Link';
 const LINKS = [
   { href: '/rss.xml', label: 'RSS' },
   { href: 'https://t.me/tenphi', label: 'Telegram' },
-  { href: 'https://x.com/tenphi', label: 'X' },
+  { href: 'https://bsky.app/profile/tenphi.bsky.social', label: 'Bluesky' },
   { href: 'https://github.com/tenphi/tenphi.me', label: 'Site source' },
 ];
 
