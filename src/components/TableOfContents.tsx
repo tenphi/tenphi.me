@@ -28,7 +28,9 @@ const List = tasty({
       preset: 'nav',
       color: {
         '': '#text-soft',
-        '@own(:target-current)': '#accent-text',
+        // The support check is needed: without it, a browser that doesn't know
+        // the selector also drops the default color, which negates it.
+        '@supports($, :target-current) & @own(:target-current)': '#accent-text',
         '@own(:hover)': '#text',
       },
       textDecoration: 'none',
